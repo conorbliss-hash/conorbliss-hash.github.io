@@ -440,7 +440,7 @@ const IntelligenceOnTap = () => {
               <div className="mt-10 flex items-center gap-4 border-t border-border pt-6">
                 <img src={portrait} alt="Conor Bliss" width={48} height={48} className="h-12 w-12 shrink-0 rounded-full object-cover object-top" />
                 <p className="text-sm leading-snug text-muted-foreground">
-                  <span className="font-medium text-foreground">Built by Conor Bliss</span>, AI Lead in Stockholm, AIGP and ISO/IEC 42001
+                  <span className="font-medium text-foreground">Built by Conor Bliss</span> in Stockholm. AIGP and ISO/IEC 42001
                   certified. General information, not legal advice.
                 </p>
               </div>
