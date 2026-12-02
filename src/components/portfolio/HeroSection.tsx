@@ -1,7 +1,6 @@
 import profileImage from "@/assets/portrait-city.webp";
 
 const chips = [
-  "ISO 42001 certified",
   "AIGP Certified",
   "Strategy consulting",
   "ROI-focused delivery",
@@ -33,7 +32,7 @@ const HeroSection = () => {
               style={{ animationDelay: "0.05s" }}
             >
               <p className="text-muted-foreground text-xs font-semibold mb-3 tracking-widest uppercase font-body">
-                AI Lead: Strategy, Governance, Data Platforms
+                AI Strategy, Governance, Data Platforms
               </p>
             </div>
 

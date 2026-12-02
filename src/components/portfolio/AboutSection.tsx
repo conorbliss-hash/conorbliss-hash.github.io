@@ -21,7 +21,7 @@ const AboutSection = () => {
           <div className="border-b border-border mb-8" />
           <div className="space-y-5 text-foreground font-body text-sm md:text-base leading-relaxed md:leading-loose">
             <p>
-              I'm an AI Lead based in Stockholm. I set AI strategy, build the data infrastructure it runs on, and ship the production systems on top.
+              I'm based in Stockholm. I set AI strategy, build the data infrastructure it runs on, and ship the production systems on top.
             </p>
             <p>
               I take those systems through external audit. I hold AIGP certification and have taken an organisation through ISO 42001 certification. I work in English and Swedish (C1).
