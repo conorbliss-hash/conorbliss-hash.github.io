@@ -26,6 +26,7 @@ export type Database = {
           screen_width: number | null
           session_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device?: string | null
