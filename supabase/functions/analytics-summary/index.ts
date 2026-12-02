@@ -10,11 +10,13 @@ Deno.serve(async (req) => {
     const url = new URL(req.url);
     let bodyDays: number | undefined;
     let bodyPasscode: string | undefined;
+    let bodyLeads = false;
     if (req.method === "POST") {
       try {
         const parsed = await req.json();
         bodyDays = Number(parsed?.days);
         bodyPasscode = typeof parsed?.passcode === "string" ? parsed.passcode : undefined;
+        bodyLeads = parsed?.leads === true;
       } catch {
         // ignore empty body
       }
@@ -41,6 +43,21 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    // Read-only list of the visitor requests (for the daily sync), instead of the summary.
+    if (bodyLeads || url.searchParams.get("leads") === "1") {
+      const { data: leads, error: leadsError } = await supabase
+        .from("site_events")
+        .select("event_name, props, created_at")
+        .in("event_name", ["scan_request", "scan_followup", "briefing_signup", "rulemap_feedback"])
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .limit(500);
+      return new Response(
+        JSON.stringify(leadsError ? { error: leadsError.message } : { days, leads: leads ?? [] }),
+        { status: leadsError ? 500 : 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
     const { data, error } = await supabase
       .from("site_events")
