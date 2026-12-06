@@ -12,13 +12,6 @@ if (!src) throw new Error("sync-blog: pass the export folder as an argument or s
 const contentDir = path.join(root, "src/content/blog");
 const publicDir = path.join(root, "public/blog");
 
-// Some exhibits carry a baked-in byline footer (photo, name, title, domain) under the source line.
-// The page already says who wrote it, so the footer is cropped off: keep the top 90.5% (ends above the divider).
-// Checked by eye on each new export (6 Dec 2026: only this GIF still has it).
-const BYLINE_FOOTER = new Set(["ai-speeds-up-the-work-not-the-results/img02.gif"]);
-const hasByline = (slug, f) => BYLINE_FOOTER.has(`${slug}/${f}`);
-const CROP = "crop=iw:trunc(ih*0.905/2)*2:0:0";
-
 const index = JSON.parse(await readFile(path.join(src, "index.json"), "utf8"));
 await rm(contentDir, { recursive: true, force: true });
 await rm(publicDir, { recursive: true, force: true });
@@ -40,11 +33,9 @@ for (const { slug } of index) {
     if (f.endsWith(".gif")) {
       const mp4 = f.replace(/\.gif$/, ".mp4");
       execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(from, f), "-movflags", "faststart",
-        "-pix_fmt", "yuv420p", "-vf", `${hasByline(slug, f) ? `${CROP},` : ""}scale=trunc(iw/2)*2:trunc(ih/2)*2`, "-c:v", "libx264", "-crf", "26",
+        "-pix_fmt", "yuv420p", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-crf", "26",
         path.join(publicDir, slug, mp4)]);
       md = md.replaceAll(`(${f})`, `(${mp4})`);
-    } else if (hasByline(slug, f)) {
-      execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", path.join(from, f), "-vf", CROP, "-q:v", "2", out]);
     } else {
       await copyFile(path.join(from, f), out);
     }
