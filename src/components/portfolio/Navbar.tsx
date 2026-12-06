@@ -3,9 +3,9 @@ import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
 const navLinks = [
-  { href: "#projects", label: "Work" },
-  { href: "#about", label: "About" },
-  { href: "#writing", label: "Writing" },
+  { href: "/#projects", label: "Work" },
+  { href: "/#about", label: "About" },
+  { href: "/blog/", label: "Writing" },
   { href: "/intelligence-on-tap/", label: "AI Rules Map" },
 ];
 
@@ -30,9 +30,14 @@ const Navbar = () => {
       <div className="section-container">
         <div className="flex items-center justify-between h-20">
           <a 
-            href="#hero" 
+            href="/"
             className="font-display text-xl font-semibold"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={(e) => {
+              if (window.location.pathname === "/") {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            }}
           >
             <span className="text-gradient">Conor Bliss</span>
           </a>
