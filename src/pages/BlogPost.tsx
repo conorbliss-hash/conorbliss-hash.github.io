@@ -29,7 +29,7 @@ export const BlogPostView = ({ slug }: { slug: string }) => {
           </Link>
           <header className="mt-6">
             <h1 className="font-display text-[30px] font-semibold leading-tight md:text-[42px]">{post.title}</h1>
-            <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{post.standfirst}</p>
+            {post.standfirst && <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{post.standfirst}</p>}
             <p className="mt-4 text-sm text-muted-foreground">
               Conor Bliss · <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.minutes} min read
             </p>

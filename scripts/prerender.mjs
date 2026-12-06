@@ -92,7 +92,7 @@ for (const p of blog.posts) {
   await mkdir(path.join(dist, "blog", p.slug), { recursive: true });
   await writeFile(
     path.join(dist, "blog", p.slug, "index.html"),
-    withMeta(body, { title: `${p.title} | Conor Bliss`, desc: p.standfirst, url: `${blog.site}/blog/${p.slug}/`, image: `${blog.site}${p.cover}`, type: "article" }),
+    withMeta(body, { title: `${p.title} | Conor Bliss`, desc: p.description, url: `${blog.site}/blog/${p.slug}/`, image: `${blog.site}${p.cover}`, type: "article" }),
   );
 }
 
@@ -112,7 +112,7 @@ ${blog.posts
       <link>${blog.site}/blog/${p.slug}/</link>
       <guid isPermaLink="true">${blog.site}/blog/${p.slug}/</guid>
       <pubDate>${rfc822(p.date)}</pubDate>
-      <description>${esc(p.standfirst)}</description>
+      <description>${esc(p.description)}</description>
       <content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/"><![CDATA[${p.html.replace(/(src|href)="\//g, `$1="${blog.site}/`).replace(/]]>/g, "]]]]><![CDATA[>")}]]></content:encoded>
     </item>`,
   )

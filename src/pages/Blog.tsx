@@ -49,7 +49,7 @@ const Blog = () => {
                     <time dateTime={p.date}>{formatDate(p.date)}</time> · {p.minutes} min read
                   </p>
                   <h2 className="mt-2 font-display text-lg font-semibold leading-snug transition-colors group-hover:text-primary">{p.title}</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground line-clamp-4">{p.standfirst}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground line-clamp-4">{p.description}</p>
                 </div>
               </Link>
             </li>

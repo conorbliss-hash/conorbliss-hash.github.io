@@ -9,6 +9,7 @@ export type PostMeta = {
   date: string; // YYYY-MM-DD
   cover: string; // absolute path, e.g. /blog/<slug>/cover.jpg
   medium?: string;
+  description: string; // standfirst, or the opening paragraph when a post has none
   minutes: number;
 };
 export type Post = PostMeta & { html: string };
@@ -64,6 +65,15 @@ export const renderMarkdown = (slug: string, body: string): string => {
 
 const files = import.meta.glob("../content/blog/*/index.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 
+/** First prose paragraph as plain text, cut at a sentence end near 200 characters. */
+export const openingText = (body: string): string => {
+  const para = body.split(/\n\s*\n/).map((b) => b.trim()).find((b) => b && !/^(!\[|#|>|[-*] |\d+\. |---)/.test(b)) ?? "";
+  const text = para.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, "").replace(/\s+/g, " ").trim();
+  if (text.length <= 200) return text;
+  const cut = text.slice(0, 200).match(/^.*[.!?](?=\s)/)?.[0];
+  return cut && cut.length > 80 ? cut : `${text.slice(0, 197).replace(/\s+\S*$/, "")}…`;
+};
+
 export const parsePost = (raw: string, fallbackSlug: string): Post => {
   const { data, body } = parseFrontmatter(raw);
   const slug = data.slug || fallbackSlug;
@@ -75,6 +85,7 @@ export const parsePost = (raw: string, fallbackSlug: string): Post => {
     date: data.date ?? "",
     cover: data.cover ? assetUrl(slug, data.cover) : "",
     medium: data.medium || undefined,
+    description: data.standfirst || openingText(body),
     minutes: Math.max(1, Math.round(words / 230)),
     html: renderMarkdown(slug, body),
   };
