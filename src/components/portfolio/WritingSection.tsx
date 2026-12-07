@@ -9,7 +9,7 @@ import b03Img from "@/assets/articles/b03_spend.webp";
 import isoImg from "@/assets/articles/iso42001_order.webp";
 import { trackEvent } from "@/lib/analytics";
 
-// Recent Medium posts, newest first. Covers are the palette-matched site versions from Writing & research
+// Recent posts, newest first; links go to the site's own copy at /blog/ where there is one. Covers are the palette-matched site versions from Writing & research
 // (linkedin/charts/site_covers.py, 960x600). Blog 12 ("Your AI register is only accurate on audit day")
 // replaces the ISO 42001 card once it's published.
 type Article = { title: string; subtitle: string; link: string; image?: string };
@@ -18,19 +18,19 @@ const articles: Article[] = [
   {
     title: "Your managers can now build their own software",
     subtitle: "Any manager can build a working tool in a week. Say yes, with rules for where customer data goes.",
-    link: "https://medium.com/@conor.bliss.henaghan/your-managers-can-now-build-their-own-software-fc2141c89cfc",
+    link: "/blog/managers-can-build-their-own-software/",
     image: b13Img,
   },
   {
     title: "AI speeds up the work, not the results",
     subtitle: "Commits rose far faster than releases. Name the result before you count the output.",
-    link: "https://medium.com/@conor.bliss.henaghan/ai-speeds-up-the-work-not-the-results-de962ad7572b",
+    link: "/blog/ai-speeds-up-the-work-not-the-results/",
     image: b15Img,
   },
   {
     title: "AI spend has flattened. Usage hasn't.",
     subtitle: "The top 1% of firms spend about 625 times the median on AI. What the leaders do differently.",
-    link: "https://medium.com/@conor.bliss.henaghan/ai-spend-has-flattened-usage-hasnt-a9c050f8fa4d",
+    link: "/blog/ai-spend-flattened-usage-hasnt/",
     image: b03Img,
   },
   {
@@ -53,9 +53,8 @@ const trackSpotlight = (e: React.PointerEvent<HTMLElement>) => {
 const ArticleCard = ({ article }: { article: Article }) => (
   <a
     href={article.link}
-    target="_blank"
-    rel="noopener noreferrer"
-    onClick={() => trackEvent("Outbound Click", { destination: article.title })}
+    {...(article.link.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    onClick={() => trackEvent(article.link.startsWith("http") ? "Outbound Click" : "Blog Click", { destination: article.title })}
     onPointerMove={trackSpotlight}
     className="spotlight-card group rounded-lg border border-border bg-background hover:border-primary/50 transition-all overflow-hidden shadow-sm hover:shadow-lg hover:shadow-primary/5"
   >
@@ -120,6 +119,11 @@ const WritingSection = () => {
               <ArticleCard key={article.title} article={article} />
             ))}
           </div>
+          <p className="mt-8 text-center">
+            <a href="/blog/" className="text-sm font-medium text-primary hover:underline">
+              All writing →
+            </a>
+          </p>
         </motion.div>
       </div>
     </section>

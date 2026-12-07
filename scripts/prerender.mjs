@@ -9,7 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const ssrDir = path.join(root, "dist-ssr");
 
-const { render, renderTool } = await import(pathToFileURL(path.join(ssrDir, "entry-server.js")).href);
+const { render, renderTool, renderBlogIndex, renderBlogPost, blog } = await import(pathToFileURL(path.join(ssrDir, "entry-server.js")).href);
 
 const template = await readFile(path.join(dist, "index.html"), "utf8");
 const marker = '<div id="root"></div>';
@@ -51,6 +51,90 @@ const toolPage = template
 await mkdir(path.join(dist, "intelligence-on-tap"), { recursive: true });
 await writeFile(path.join(dist, "intelligence-on-tap", "index.html"), toolPage);
 console.log(`prerender: wrote dist/intelligence-on-tap/index.html (${(toolPage.length / 1024).toFixed(1)} kB)`);
+
+// Blog: /blog/ and /blog/<slug>/ get their own pre-rendered pages and meta, plus an RSS feed and a sitemap.
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const withMeta = (body, { title, desc, url, image, type = "website" }) => {
+  const t = esc(title);
+  const d = esc(desc);
+  const out = template
+    .replace(marker, `<div id="root">${body}</div>`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${d}$2`)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${t}$2`)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${d}$2`)
+    .replace(/(<meta property="og:type" content=")[^"]*(")/, `$1${type}$2`)
+    .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${t}$2`)
+    .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${d}$2`)
+    .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${url}$2`)
+    .replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${image}$2`)
+    .replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${image}$2`)
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
+    .replace("</head>", `    <link rel="alternate" type="application/rss+xml" title="Conor Bliss: Writing" href="${blog.site}/blog/feed.xml" />\n  </head>`);
+  for (const [k, v] of [["og:title", t], ["og:url", url], ["og:image", image], ["canonical", url]]) {
+    if (!out.includes(v)) throw new Error(`prerender: ${k} missing for ${url}`);
+  }
+  return out;
+};
+
+const blogIndexHtml = renderBlogIndex();
+if (!blogIndexHtml.includes("<h1")) throw new Error("prerender: /blog rendered without an <h1>");
+await mkdir(path.join(dist, "blog"), { recursive: true });
+await writeFile(
+  path.join(dist, "blog", "index.html"),
+  withMeta(blogIndexHtml, { title: blog.title, desc: blog.description, url: `${blog.site}/blog/`, image: `${blog.site}${blog.posts[0]?.cover ?? "/og-image.jpg"}` }),
+);
+for (const p of blog.posts) {
+  const body = renderBlogPost(p.slug);
+  if (!body.includes("<h1") || !body.includes(p.title.slice(0, 20).replace(/'/g, "&#x27;"))) {
+    throw new Error(`prerender: /blog/${p.slug} rendered without its title`);
+  }
+  await mkdir(path.join(dist, "blog", p.slug), { recursive: true });
+  await writeFile(
+    path.join(dist, "blog", p.slug, "index.html"),
+    withMeta(body, { title: `${p.title} | Conor Bliss`, desc: p.description, url: `${blog.site}/blog/${p.slug}/`, image: `${blog.site}${p.cover}`, type: "article" }),
+  );
+}
+
+const rfc822 = (d) => new Date(`${d}T08:00:00Z`).toUTCString();
+const feed = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Conor Bliss: Writing</title>
+    <link>${blog.site}/blog/</link>
+    <description>${esc(blog.description)}</description>
+    <language>en</language>
+    <atom:link href="${blog.site}/blog/feed.xml" rel="self" type="application/rss+xml" />
+${blog.posts
+  .map(
+    (p) => `    <item>
+      <title>${esc(p.title)}</title>
+      <link>${blog.site}/blog/${p.slug}/</link>
+      <guid isPermaLink="true">${blog.site}/blog/${p.slug}/</guid>
+      <pubDate>${rfc822(p.date)}</pubDate>
+      <description>${esc(p.description)}</description>
+      <content:encoded xmlns:content="http://purl.org/rss/1.0/modules/content/"><![CDATA[${p.html.replace(/(src|href)="\//g, `$1="${blog.site}/`).replace(/]]>/g, "]]]]><![CDATA[>")}]]></content:encoded>
+    </item>`,
+  )
+  .join("\n")}
+  </channel>
+</rss>
+`;
+await writeFile(path.join(dist, "blog", "feed.xml"), feed);
+
+const urls = [
+  [`${blog.site}/`, null],
+  [`${blog.site}/intelligence-on-tap/`, null],
+  [`${blog.site}/blog/`, blog.posts[0]?.date],
+  ...blog.posts.map((p) => [`${blog.site}/blog/${p.slug}/`, p.date]),
+];
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(([u, d]) => `  <url><loc>${u}</loc>${d ? `<lastmod>${d}</lastmod>` : ""}</url>`).join("\n")}
+</urlset>
+`;
+await writeFile(path.join(dist, "sitemap.xml"), sitemap);
+console.log(`prerender: wrote dist/blog/ (${blog.posts.length} posts), dist/blog/feed.xml and dist/sitemap.xml`);
 
 await rm(ssrDir, { recursive: true, force: true });
 

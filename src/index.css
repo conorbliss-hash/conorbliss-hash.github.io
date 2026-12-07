@@ -484,3 +484,45 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Blog post body (src/pages/BlogPost.tsx): the site's type and colours, images full width. */
+@layer components {
+  .blog-prose {
+    @apply text-[17px] leading-[1.75] text-foreground/90;
+  }
+  .blog-prose > * + * {
+    @apply mt-5;
+  }
+  .blog-prose h2 {
+    @apply mt-12 font-display text-xl md:text-2xl font-semibold leading-snug text-foreground;
+  }
+  .blog-prose h3 {
+    @apply mt-8 font-display text-lg font-semibold text-foreground;
+  }
+  .blog-prose a {
+    @apply text-primary underline underline-offset-2 hover:opacity-80;
+  }
+  .blog-prose strong {
+    @apply font-semibold text-foreground;
+  }
+  .blog-prose ul {
+    @apply list-disc pl-6 space-y-2;
+  }
+  .blog-prose ol {
+    @apply list-decimal pl-6 space-y-2;
+  }
+  .blog-prose blockquote {
+    @apply border-l-2 border-primary pl-4 italic text-muted-foreground;
+  }
+  .blog-prose img,
+  .blog-prose video {
+    @apply my-8 block h-auto w-full rounded-lg border border-border;
+  }
+  .blog-prose p:has(> img:only-child),
+  .blog-prose p:has(> video:only-child) {
+    @apply my-8;
+  }
+  .blog-prose hr {
+    @apply my-10 border-border;
+  }
+}
