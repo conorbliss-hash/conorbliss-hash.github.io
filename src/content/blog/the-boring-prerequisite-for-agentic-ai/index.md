@@ -8,7 +8,7 @@ medium: https://medium.com/@conor.bliss.henaghan/the-boring-prerequisite-for-age
 ---
 ![An orange folder labelled Definition, with three cords running to a dashboard, an agent and a report: one written definition that every tool reads.](img01.jpeg)
 
-*Part of my Foundations series: 1. *[*The real bottleneck in AI is infrastructure*](https://medium.com/p/507c41d98a21)* · 2. Define your metrics before you let an agent calculate them · 3. *[*Making data authoritative*](https://medium.com/p/61c728612421)* · 4. *[*Decide what data means once, then let the pipeline enforce it*](https://medium.com/p/cabf63b797d7)
+*Part of my Foundations series: 1. [The real bottleneck in AI is infrastructure](https://medium.com/p/507c41d98a21) · 2. Define your metrics before you let an agent calculate them · 3. [Making data authoritative](https://medium.com/p/61c728612421) · 4. [Decide what data means once, then let the pipeline enforce it](https://medium.com/p/cabf63b797d7)*
 
 Many companies piloting AI agents are solving the wrong problem first.
 
@@ -66,4 +66,4 @@ AI capability headlines will keep coming. Models will reason better, hold more c
 
 Companies chasing the frontier while skipping this step are building on sand. I’ve spent the better part of a year on unglamorous definition work, and it’s still the highest-leverage thing I’ve built. One number, defined once, trusted everywhere, isn’t an exciting place to start. It’s just where you have to start.
 
-***About the author. I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on LinkedIn to compare notes.*
+*About the author. I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on LinkedIn to compare notes.*

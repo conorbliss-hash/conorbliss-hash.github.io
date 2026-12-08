@@ -1,16 +1,15 @@
 ---
 title: "Using AI to keep up, without handing it the keys"
-standfirst: ""
+standfirst: "A low-cost way to let AI check your systems every day, while people stay in charge of every change."
 date: 2026-11-08
 slug: using-ai-without-handing-it-the-keys
 cover: img01.jpeg
 medium: https://medium.com/@conor.bliss.henaghan/using-ai-to-keep-up-without-handing-it-the-keys-784e9794c569
 ---
-#### A low-cost way to let AI check your systems every day, while people stay in charge of every change.
 
 ![431 grey tiles, one for each software flaw disclosed in 2026; one orange tile marks the one seen exploited in an attack. Source: Google Threat Intelligence Group, September 2026.](img01.jpeg)
 
-*Part 1 in one line: attackers now often strike before the fix exists, and most firms take weeks to install one. Read Part 1: *[*Why so many companies are getting hacked right now*](/blog/why-so-many-companies-are-getting-hacked/)
+*Part 1 in one line: attackers now often strike before the fix exists, and most firms take weeks to install one. Read Part 1: [Why so many companies are getting hacked right now](/blog/why-so-many-companies-are-getting-hacked/)*
 
 **In 30 seconds**
 

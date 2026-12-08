@@ -8,7 +8,7 @@ medium: https://medium.com/@conor.bliss.henaghan/iso-42001-audits-your-process-i
 ---
 ![A five-step staircase showing the order to write ISO 42001 documents: 1 Requirements, 2 Risk tier (highlighted in orange), 3 Assessment, 4 Controls, 5 Model card.](img01.jpeg)
 
-*Part of my Governance series: 1. ISO 42001 audits your process, not your AI · 2. *[*August 2, 2026: the EU AI Act deadline (now updated)*](https://medium.com/p/bef195ad2071)
+*Part of my Governance series: 1. ISO 42001 audits your process, not your AI · 2. [August 2, 2026: the EU AI Act deadline (now updated)](https://medium.com/p/bef195ad2071)*
 
 Most of what’s written about ISO 42001 is written by consultants who sell ISO 42001 compliance services. That’s not a criticism, though it means the published material often describes the framework and omits the details needed to implement it correctly.
 
@@ -92,4 +92,4 @@ But the certification is not a signal of AI quality. It’s a signal of governan
 
 The gap between those two things is where the interesting work is.
 
-***About the author. I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on LinkedIn to compare notes.*
+*About the author. I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on LinkedIn to compare notes.*

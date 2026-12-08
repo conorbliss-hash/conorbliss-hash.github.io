@@ -1,12 +1,11 @@
 ---
 title: "Attackers now strike before the patch. A monthly cycle can’t keep up."
-standfirst: ""
+standfirst: "Binance lost $6.3 billion to hackers in late October. AI is making attacks like this faster, while most firms still take weeks to fix and detect them. What that means if you don’t have a security team."
 date: 2026-11-08
 slug: why-so-many-companies-are-getting-hacked
 cover: img01.jpeg
 medium: https://medium.com/@conor.bliss.henaghan/why-so-many-companies-are-getting-hacked-right-now-43eaa5cb524b
 ---
-#### **Binance lost $6.3 billion to hackers in late October. AI is making attacks like this faster, while most firms still take weeks to fix and detect them. What that means if you don’t have a security team.**
 
 ![An orange beam on a day axis, running from 7 days before a security fix is released to 43 days after: about 50 days exposed. Sources: Mandiant M-Trends 2026; Verizon DBIR 2026.](img01.jpeg)
 

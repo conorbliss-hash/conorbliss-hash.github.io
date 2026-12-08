@@ -36,7 +36,7 @@ const articles: Article[] = [
   {
     title: "ISO 42001 audits your process. It doesn't audit your AI.",
     subtitle: "What the standard actually requires, and the order to write the documents in.",
-    link: "https://medium.com/@conor.bliss.henaghan/iso-42001-audits-your-process-it-doesnt-audit-your-ai-0a99d87b3dcc",
+    link: "/blog/iso-42001-audits-your-process-not-your-ai/",
     image: isoImg,
   },
 ];

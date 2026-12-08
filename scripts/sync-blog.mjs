@@ -12,6 +12,31 @@ if (!src) throw new Error("sync-blog: pass the export folder as an argument or s
 const contentDir = path.join(root, "src/content/blog");
 const publicDir = path.join(root, "public/blog");
 
+// Medium's export splits an italic line around each link ("*Part 1: *[*Title*](url)* · …*"), which
+// Markdown shows as stray asterisks; rebuild such a line as one italic span. Also fixes "***Label.*" lines
+// and moves a leading "#### subtitle" into an empty standfirst (it is the post's subtitle on Medium).
+export const tidyMedium = (md) => {
+  const lines = md.split("\n").map((line) => {
+    if (/^\*[^*]/.test(line) && line.includes("*[*")) {
+      const flat = line.replace(/\*?\[\*(.*?)\*\]\(([^)]*)\)\*?/g, "[$1]($2)").replace(/(?<!\])\*/g, "").trim();
+      return `*${flat}*`;
+    }
+    if (/^\*\*\*[^*].*[^*]\*$/.test(line)) return line.slice(2);
+    return line;
+  });
+  let out = lines.join("\n");
+  const fm = out.match(/^---\n[\s\S]*?\n---\n/);
+  if (fm && /\nstandfirst: ""\n/.test(fm[0])) {
+    const rest = out.slice(fm[0].length);
+    const sub = rest.match(/^\s*#{2,6} +(.+)\n/);
+    if (sub) {
+      const text = sub[1].replace(/\*\*|__/g, "").replace(/\s+$/, "").replace(/"/g, '\\"');
+      out = fm[0].replace('\nstandfirst: ""\n', `\nstandfirst: "${text}"\n`) + rest.slice(sub[0].length);
+    }
+  }
+  return out;
+};
+
 const index = JSON.parse(await readFile(path.join(src, "index.json"), "utf8"));
 await rm(contentDir, { recursive: true, force: true });
 await rm(publicDir, { recursive: true, force: true });
@@ -27,6 +52,7 @@ for (const { slug } of index) {
   const notes = md.match(/ ?\[CHECK:[^\]]*\]/g) ?? [];
   for (const n of notes) console.warn(`sync-blog: ${slug}: stripped editor's note ${n.trim()}`);
   md = md.replace(/ ?\[CHECK:[^\]]*\]/g, "");
+  md = tidyMedium(md);
   for (const f of await readdir(from)) {
     if (f === "index.md") continue;
     const out = path.join(publicDir, slug, f);
