@@ -64,7 +64,7 @@ The most recent case is bigger. On 29 October 2026, hackers stole $6.3 billion f
 
 **Where this is heading.** Attacks are getting faster and more automated, and more of every business now runs on software and AI tools that can be turned against it. Spending is starting to follow: Gartner expects worldwide security spending to grow about 12% in 2026, and spending on securing AI to rise by almost 70% in 2027. My view is that security’s share of the budget will rise substantially over the next few years. The firms that spend it well will automate the watching and keep people on the decisions.
 
-**Part 2:** a read-only AI setup to close the gap, and why the AI in it can’t change anything. [*Using AI to keep up, without handing it the keys*](https://medium.com/p/784e9794c569)
+**Part 2:** a read-only AI setup to close the gap, and why the AI in it can’t change anything. [*Using AI to keep up, without handing it the keys*](/blog/using-ai-without-handing-it-the-keys/)
 
 *What’s your team’s real time from patch release to install? Tell me in the comments, and follow for more on AI and governance.*
 
