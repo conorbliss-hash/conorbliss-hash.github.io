@@ -54,9 +54,23 @@ console.log(`prerender: wrote dist/intelligence-on-tap/index.html (${(toolPage.l
 
 // Blog: /blog/ and /blog/<slug>/ get their own pre-rendered pages and meta, plus an RSS feed and a sitemap.
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const withMeta = (body, { title, desc, url, image, type = "website" }) => {
+const withMeta = (body, { title, desc, url, image, type = "website", article }) => {
   const t = esc(title);
-  const d = esc(desc);
+  const d = esc(blog.metaDescription(desc));
+  // Posts also carry their publish date and a BlogPosting record, so search engines can show the date.
+  const articleHead = article
+    ? `    <meta property="article:published_time" content="${article.date}" />\n    <script type="application/ld+json">${JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: article.title,
+        description: blog.metaDescription(desc),
+        datePublished: article.date,
+        image,
+        url,
+        mainEntityOfPage: url,
+        author: { "@type": "Person", name: "Conor Bliss", url: blog.site },
+      }).replace(/</g, "\\u003c")}</script>\n`
+    : "";
   const out = template
     .replace(marker, `<div id="root">${body}</div>`)
     .replace(/<title>[^<]*<\/title>/, `<title>${t}</title>`)
@@ -70,7 +84,7 @@ const withMeta = (body, { title, desc, url, image, type = "website" }) => {
     .replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${image}$2`)
     .replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${image}$2`)
     .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
-    .replace("</head>", `    <link rel="alternate" type="application/rss+xml" title="Conor Bliss: Writing" href="${blog.site}/blog/feed.xml" />\n  </head>`);
+    .replace("</head>", () => `    <link rel="alternate" type="application/rss+xml" title="Conor Bliss: Writing" href="${blog.site}/blog/feed.xml" />\n${articleHead}  </head>`);
   for (const [k, v] of [["og:title", t], ["og:url", url], ["og:image", image], ["canonical", url]]) {
     if (!out.includes(v)) throw new Error(`prerender: ${k} missing for ${url}`);
   }
@@ -92,7 +106,7 @@ for (const p of blog.posts) {
   await mkdir(path.join(dist, "blog", p.slug), { recursive: true });
   await writeFile(
     path.join(dist, "blog", p.slug, "index.html"),
-    withMeta(body, { title: `${p.title} | Conor Bliss`, desc: p.description, url: `${blog.site}/blog/${p.slug}/`, image: `${blog.site}${p.cover}`, type: "article" }),
+    withMeta(body, { title: `${p.title} | Conor Bliss`, desc: p.description, url: `${blog.site}/blog/${p.slug}/`, image: `${blog.site}${p.cover}`, type: "article", article: p }),
   );
 }
 

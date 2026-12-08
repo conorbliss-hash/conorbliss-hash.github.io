@@ -9,37 +9,28 @@ import b03Img from "@/assets/articles/b03_spend.webp";
 import isoImg from "@/assets/articles/iso42001_order.webp";
 import { trackEvent } from "@/lib/analytics";
 
-// Recent posts, newest first; links go to the site's own copy at /blog/ where there is one. Covers are the palette-matched site versions from Writing & research
-// (linkedin/charts/site_covers.py, 960x600). Blog 12 ("Your AI register is only accurate on audit day")
-// replaces the ISO 42001 card once it's published.
-type Article = { title: string; subtitle: string; link: string; image?: string };
+import { posts } from "@/lib/blog";
 
-const articles: Article[] = [
-  {
-    title: "Your managers can now build their own software",
-    subtitle: "Any manager can build a working tool in a week. Say yes, with rules for where customer data goes.",
-    link: "/blog/managers-can-build-their-own-software/",
-    image: b13Img,
-  },
-  {
-    title: "AI speeds up the work, not the results",
-    subtitle: "Commits rose far faster than releases. Name the result before you count the output.",
-    link: "/blog/ai-speeds-up-the-work-not-the-results/",
-    image: b15Img,
-  },
-  {
-    title: "AI spend has flattened. Usage hasn't.",
-    subtitle: "The top 1% of firms spend about 625 times the median on AI. What the leaders do differently.",
-    link: "/blog/ai-spend-flattened-usage-hasnt/",
-    image: b03Img,
-  },
-  {
-    title: "ISO 42001 audits your process. It doesn't audit your AI.",
-    subtitle: "What the standard actually requires, and the order to write the documents in.",
-    link: "/blog/iso-42001-audits-your-process-not-your-ai/",
-    image: isoImg,
-  },
-];
+// The four newest posts on the site, so a new post shows here as soon as it is synced.
+// Posts with a palette-matched site cover from Writing & research (linkedin/charts/site_covers.py, 960x600) use it;
+// the rest use the post's own cover.
+// Post covers are exhibits of varying shapes, so they are shown whole (contain) rather than cropped.
+type Article = { title: string; subtitle: string; link: string; image?: string; whole?: boolean };
+
+const siteCovers: Record<string, string> = {
+  "managers-can-build-their-own-software": b13Img,
+  "ai-speeds-up-the-work-not-the-results": b15Img,
+  "ai-spend-flattened-usage-hasnt": b03Img,
+  "iso-42001-audits-your-process-not-your-ai": isoImg,
+};
+
+const articles: Article[] = posts.slice(0, 4).map((p) => ({
+  title: p.title,
+  subtitle: p.description,
+  link: `/blog/${p.slug}/`,
+  image: siteCovers[p.slug] ?? p.cover,
+  whole: !siteCovers[p.slug],
+}));
 
 // Moves the card's spotlight (see .spotlight-card in index.css) to the cursor.
 const trackSpotlight = (e: React.PointerEvent<HTMLElement>) => {
@@ -58,7 +49,7 @@ const ArticleCard = ({ article }: { article: Article }) => (
     onPointerMove={trackSpotlight}
     className="spotlight-card group rounded-lg border border-border bg-background hover:border-primary/50 transition-all overflow-hidden shadow-sm hover:shadow-lg hover:shadow-primary/5"
   >
-    <div className="aspect-[16/10] overflow-hidden">
+    <div className={`aspect-[16/10] overflow-hidden${article.whole ? " bg-white" : ""}`}>
       {article.image ? (
         <img
           src={article.image}
@@ -66,7 +57,7 @@ const ArticleCard = ({ article }: { article: Article }) => (
           loading="lazy"
           width={960}
           height={600}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className={`w-full h-full ${article.whole ? "object-contain" : "object-cover"} group-hover:scale-105 transition-transform duration-500`}
         />
       ) : (
         <div aria-hidden className="flex h-full w-full items-end bg-gradient-to-br from-primary/25 via-primary/10 to-card p-4">

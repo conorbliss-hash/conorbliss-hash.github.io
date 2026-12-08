@@ -74,6 +74,14 @@ export const openingText = (body: string): string => {
   return cut && cut.length > 80 ? cut : `${text.slice(0, 197).replace(/\s+\S*$/, "")}…`;
 };
 
+/** Search-result description: the full text when it fits in 160 characters, else cut at a sentence end or a word, with an ellipsis. */
+export const metaDescription = (text: string, max = 160): string => {
+  if (text.length <= max) return text;
+  const sentence = text.slice(0, max).match(/^.*[.!?](?=\s)/)?.[0];
+  if (sentence && sentence.length >= 70) return sentence;
+  return `${text.slice(0, max - 1).replace(/\s+\S*$/, "").replace(/[,;:]$/, "")}…`;
+};
+
 export const parsePost = (raw: string, fallbackSlug: string): Post => {
   const { data, body } = parseFrontmatter(raw);
   const slug = data.slug || fallbackSlug;

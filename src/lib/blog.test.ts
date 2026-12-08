@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { getPost, parseFrontmatter, parsePost, posts } from "./blog";
+import { getPost, metaDescription, parseFrontmatter, parsePost, posts } from "./blog";
 
 describe("blog", () => {
+  it("keeps search descriptions within 160 characters", () => {
+    expect(metaDescription("Short.")).toBe("Short.");
+    const long = "First sentence is here and it runs on for quite a while so it is long enough. " + "word ".repeat(40);
+    expect(metaDescription(long)).toBe("First sentence is here and it runs on for quite a while so it is long enough.");
+    const out = metaDescription("x".repeat(10) + " word".repeat(60));
+    expect(out.length).toBeLessThanOrEqual(160);
+    expect(out.endsWith("…")).toBe(true);
+    for (const p of posts) expect(metaDescription(p.description).length).toBeLessThanOrEqual(160);
+  });
+
   it("parses quoted frontmatter values", () => {
     const { data, body } = parseFrontmatter('---\ntitle: "Hours saved \\"aren\'t\\" a result"\nmedium: \ndate: 2026-12-02\n---\nBody');
     expect(data.title).toBe('Hours saved "aren\'t" a result');
