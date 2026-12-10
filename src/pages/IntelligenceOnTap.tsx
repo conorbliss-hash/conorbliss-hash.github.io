@@ -378,6 +378,7 @@ const IntelligenceOnTap = () => {
                   load(p);
                   setMode("scanned");
                 }}
+                onUsesAI={() => setProfile((p) => (p.aiUse === "none" ? { ...p, aiUse: "internal" } : p))}
               />
             ) : (
               <ScanRequest profile={profile} isExample={mode === "start"} />
@@ -490,6 +491,12 @@ const IntelligenceOnTap = () => {
                 </p>
               ) : (
                 <p className="mt-1 text-sm text-muted-foreground">Pick where you sell and how you use AI to see your rules.</p>
+              )}
+              {profile.aiUse === "none" && mode === "scanned" && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  No AI rules are shown, because the answer below says you don't use AI.
+                  {results.length > 0 && " The rules listed apply to you whether or not you use AI."}
+                </p>
               )}
             </div>
 

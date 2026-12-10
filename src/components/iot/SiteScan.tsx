@@ -5,6 +5,7 @@ import { AnswerPack } from "@/components/iot/AnswerPack";
 import { FollowUp } from "@/components/iot/FollowUp";
 import type { Evidence, Readiness } from "@/lib/answerPack";
 import { trackEvent } from "@/lib/analytics";
+import { isAIGap, noAIFound } from "@/lib/scanAI";
 import type { Profile } from "@/lib/rulemap";
 
 // Talks to the scan-site edge function in the private intelligence-on-tap-scanner repo.
@@ -76,11 +77,14 @@ const GapCard = ({ g }: { g: Gap }) => (
   </article>
 );
 
-export const SiteScan = ({ onPrefill }: { onPrefill: (p: Profile) => void }) => {
+// onUsesAI: the scan found no AI but the visitor says they use it (staff tools, features not on the site).
+export const SiteScan = ({ onPrefill, onUsesAI }: { onPrefill: (p: Profile) => void; onUsesAI?: () => void }) => {
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
+  // Only asked when the scan found no AI: "unset" until the visitor answers.
+  const [aiChoice, setAiChoice] = useState<"unset" | "yes" | "no">("unset");
 
   const scan = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,6 +96,7 @@ export const SiteScan = ({ onPrefill }: { onPrefill: (p: Profile) => void }) => 
     setBusy(true);
     setError(null);
     setResult(null);
+    setAiChoice("unset");
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 120_000);
     try {
@@ -125,6 +130,14 @@ export const SiteScan = ({ onPrefill }: { onPrefill: (p: Profile) => void }) => 
   const flagged = result ? result.gaps.filter((g) => g.severity !== "low").length : 0;
   const clashes = result ? result.gaps.filter((g) => g.id.startsWith("inconsistency")) : [];
   const others = result ? result.gaps.filter((g) => !g.id.startsWith("inconsistency")) : [];
+  // No AI on the site: don't lead with 20 AI questions it "fails". Ask first; keep the non-AI findings.
+  const noAI = result ? noAIFound(result) && aiChoice !== "yes" : false;
+  const notAboutAI = result ? result.gaps.filter((g) => !isAIGap(g.id)) : [];
+  const chooseAI = (yes: boolean) => {
+    setAiChoice(yes ? "yes" : "no");
+    trackEvent("No AI found answered", { usesAI: yes });
+    if (yes) onUsesAI?.();
+  };
 
   return (
     <section aria-label="Scan your website">
@@ -165,7 +178,59 @@ export const SiteScan = ({ onPrefill }: { onPrefill: (p: Profile) => void }) => 
 
       {result && (
         <div className="mt-6 space-y-6 rounded-2xl border border-border bg-card p-5" aria-live="polite">
-          {result.readiness && result.readiness.checked.length > 0 ? (
+          {noAI ? (
+            <>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-primary">Scan result</p>
+                <h2 className="mt-1 font-display text-xl font-semibold leading-snug">We found no sign of AI on your site</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  We read {result.pages.length} public page{result.pages.length === 1 ? "" : "s"} and found no AI features, AI providers or AI wording. The 20 AI questions and
+                  the AI Act duties only apply if you use AI.
+                </p>
+              </div>
+              {aiChoice === "unset" ? (
+                <div className="rounded-xl border border-border bg-background p-4">
+                  <p className="font-medium">Does your company use AI anywhere?</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    That includes staff tools like ChatGPT or Copilot, and AI features your site doesn't mention yet.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => chooseAI(true)}
+                      className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
+                    >
+                      Yes, show the AI questions
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => chooseAI(false)}
+                      className="inline-flex h-10 items-center rounded-lg border border-border bg-card px-4 text-sm font-medium hover:border-primary/50"
+                    >
+                      No, we don't use AI
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p className="rounded-xl border border-border bg-background p-4 text-sm">
+                  Then there's no AI to answer for. If you start using AI, including staff tools, scan again or change "How do you use
+                  AI?" below.
+                </p>
+              )}
+              {notAboutAI.length > 0 && (
+                <details className="group">
+                  <summary className="cursor-pointer list-none text-sm font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
+                    Not about AI: {notAboutAI.length} thing{notAboutAI.length === 1 ? "" : "s"} a customer's reviewer would still notice
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    {notAboutAI.map((g) => (
+                      <GapCard key={g.id} g={g} />
+                    ))}
+                  </div>
+                </details>
+              )}
+            </>
+          ) : result.readiness && result.readiness.checked.length > 0 ? (
             <>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-primary">Your free AI answer pack</p>
