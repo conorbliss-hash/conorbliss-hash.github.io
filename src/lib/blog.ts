@@ -9,6 +9,7 @@ export type PostMeta = {
   date: string; // YYYY-MM-DD
   cover: string; // absolute path, e.g. /blog/<slug>/cover.jpg
   medium?: string;
+  theme?: string; // one of THEMES' names; groups the /blog index
   description: string; // standfirst, or the opening paragraph when a post has none
   minutes: number;
 };
@@ -93,6 +94,7 @@ export const parsePost = (raw: string, fallbackSlug: string): Post => {
     date: data.date ?? "",
     cover: data.cover ? assetUrl(slug, data.cover) : "",
     medium: data.medium || undefined,
+    theme: data.theme || undefined,
     description: data.standfirst || openingText(body),
     minutes: Math.max(1, Math.round(words / 230)),
     html: renderMarkdown(slug, body),
@@ -107,3 +109,44 @@ export const getPost = (slug: string) => posts.find((p) => p.slug === slug);
 
 export const formatDate = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+// The /blog index is grouped by theme, in this order. Within a theme, posts follow the listed
+// order (chosen by Writing & research so similar covers sit apart), then any unlisted ones newest first.
+export const THEMES: { name: string; order: string[] }[] = [
+  {
+    name: "Where AI pays",
+    order: [
+      "ai-spend-flattened-usage-hasnt",
+      "ai-speeds-up-the-work-not-the-results",
+      "use-ai-to-do-better-things",
+      "hours-saved-by-ai-arent-a-result",
+      "why-ai-stalls-and-three-operating-changes",
+    ],
+  },
+  {
+    name: "Getting AI to work",
+    order: ["your-ai-agent-had-the-evidence-it-was-wrong", "managers-can-build-their-own-software", "the-boring-prerequisite-for-agentic-ai"],
+  },
+  {
+    name: "Proving AI is under control",
+    order: [
+      "your-list-of-ai-systems-needs-monitoring",
+      "using-ai-without-handing-it-the-keys",
+      "iso-42001-audits-your-process-not-your-ai",
+      "why-so-many-companies-are-getting-hacked",
+    ],
+  },
+];
+
+/** Posts grouped for the /blog index. Posts with no known theme go last under "More writing". */
+export const postsByTheme = (all: PostMeta[] = posts): { name: string; posts: PostMeta[] }[] => {
+  const known = new Set(THEMES.map((t) => t.name));
+  const groups = THEMES.map((t) => {
+    const mine = all.filter((p) => p.theme === t.name);
+    const rank = (p: PostMeta) => (t.order.includes(p.slug) ? t.order.indexOf(p.slug) : t.order.length);
+    // all is newest first, so a stable sort keeps unlisted posts newest first.
+    return { name: t.name, posts: [...mine].sort((a, b) => rank(a) - rank(b)) };
+  });
+  const rest = all.filter((p) => !p.theme || !known.has(p.theme));
+  return [...groups, ...(rest.length ? [{ name: "More writing", posts: rest }] : [])].filter((g) => g.posts.length);
+};

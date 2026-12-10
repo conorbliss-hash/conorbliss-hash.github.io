@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPost, metaDescription, parseFrontmatter, parsePost, posts } from "./blog";
+import { THEMES, getPost, metaDescription, parseFrontmatter, parsePost, posts, postsByTheme, type PostMeta } from "./blog";
 
 describe("blog", () => {
   it("keeps search descriptions within 160 characters", () => {
@@ -40,5 +40,23 @@ describe("blog", () => {
       expect(p.html).not.toContain("source_file");
     }
     expect(getPost("hours-saved-by-ai-arent-a-result")?.title).toBe("Hours saved by AI aren’t a result");
+  });
+});
+
+describe("blog themes", () => {
+  const meta = (slug: string, theme?: string): PostMeta => ({ slug, theme, title: slug, standfirst: "", date: "", cover: "", description: "", minutes: 1 });
+  it("groups in theme order, listed order within a theme, unknown themes last", () => {
+    const all = [meta("new-one", "Where AI pays"), meta("ai-speeds-up-the-work-not-the-results", "Where AI pays"), meta("x", "Other"), meta("ai-spend-flattened-usage-hasnt", "Where AI pays"), meta("your-list-of-ai-systems-needs-monitoring", "Proving AI is under control")];
+    expect(postsByTheme(all).map((g) => [g.name, g.posts.map((p) => p.slug)])).toEqual([
+      ["Where AI pays", ["ai-spend-flattened-usage-hasnt", "ai-speeds-up-the-work-not-the-results", "new-one"]],
+      ["Proving AI is under control", ["your-list-of-ai-systems-needs-monitoring"]],
+      ["More writing", ["x"]],
+    ]);
+  });
+  it("every theme's listed slug is a real post", () => {
+    for (const t of THEMES) for (const s of t.order) expect(getPost(s), s).toBeTruthy();
+  });
+  it("every post shows exactly once", () => {
+    expect(postsByTheme().flatMap((g) => g.posts.map((p) => p.slug)).sort()).toEqual(posts.map((p) => p.slug).sort());
   });
 });
