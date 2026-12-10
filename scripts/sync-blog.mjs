@@ -67,5 +67,15 @@ for (const { slug } of index) {
     }
   }
   await writeFile(path.join(contentDir, slug, "index.md"), md);
+  // Social preview (og:image): the cover centred on a 1200x630 card filled with the cover's own corner colour.
+  const cover = md.match(/^cover:\s*"?([^"\n]+?)"?\s*$/m)?.[1];
+  if (cover && !/^(https?:)?\//.test(cover)) {
+    const coverPath = path.join(publicDir, slug, cover);
+    const rgb = execFileSync("ffmpeg", ["-loglevel", "error", "-i", coverPath, "-vf", "crop=8:8:4:4,scale=1:1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]);
+    const bg = `0x${rgb.subarray(0, 3).toString("hex")}`;
+    execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", coverPath, "-vf",
+      `scale=1200:630:force_original_aspect_ratio=decrease,pad=1200:630:(ow-iw)/2:(oh-ih)/2:color=${bg}`,
+      "-q:v", "3", path.join(publicDir, slug, "og.jpg")]);
+  }
   console.log(`sync-blog: ${slug}`);
 }
