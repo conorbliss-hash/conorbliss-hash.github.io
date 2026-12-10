@@ -3,7 +3,8 @@ title: "Why AI stalls at many firms, and three operating changes that make it pa
 standfirst: "The firms that got more from AI changed jobs as well as tools, in three ways: they gave one person the whole job, moved people to where work gets stuck, and opened company data to every team."
 date: 2026-11-30
 slug: why-ai-stalls-and-three-operating-changes
-cover: img01.jpeg
+cover: cover_site.jpg
+theme: "Where AI pays"
 medium: https://medium.com/@conor.bliss.henaghan/why-ai-stalls-at-many-firms-and-three-operating-changes-that-make-it-pay-e8c6ca5fdb53
 ---
 ![100 dots split into four groups. 55 navy dots are more output, 19 grey costs cut, 7 pale kept by staff, and 19 orange have no result yet (stuck in review, blocked or still a pilot).](img01.jpeg)

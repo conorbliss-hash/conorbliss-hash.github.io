@@ -3,7 +3,8 @@ title: "Using AI to keep up, without handing it the keys"
 standfirst: "A low-cost way to let AI check your systems every day, while people stay in charge of every change."
 date: 2026-11-08
 slug: using-ai-without-handing-it-the-keys
-cover: img01.jpeg
+cover: cover_site.jpg
+theme: "Proving AI is under control"
 medium: https://medium.com/@conor.bliss.henaghan/using-ai-to-keep-up-without-handing-it-the-keys-784e9794c569
 ---
 

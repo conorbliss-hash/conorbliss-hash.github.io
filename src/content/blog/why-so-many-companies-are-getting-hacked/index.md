@@ -4,6 +4,7 @@ standfirst: "Binance lost $6.3 billion to hackers in late October. AI is making 
 date: 2026-11-08
 slug: why-so-many-companies-are-getting-hacked
 cover: img01.jpeg
+theme: "Proving AI is under control"
 medium: https://medium.com/@conor.bliss.henaghan/why-so-many-companies-are-getting-hacked-right-now-43eaa5cb524b
 ---
 

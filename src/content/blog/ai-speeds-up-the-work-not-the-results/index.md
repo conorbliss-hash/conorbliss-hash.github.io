@@ -4,6 +4,7 @@ standfirst: "AI has made drafts, options and analysis almost free. Some of that 
 date: 2026-11-23
 slug: ai-speeds-up-the-work-not-the-results
 cover: img01.jpeg
+theme: "Where AI pays"
 medium: https://medium.com/@conor.bliss.henaghan/ai-speeds-up-the-work-not-the-results-de962ad7572b
 ---
 ![AI raised activity far more than finished work. Funnel chart: after teams adopted AI coding agents, commits going in rose 240% while releases coming out rose 30%, so the extra work piles up in the middle.](img01.jpeg)

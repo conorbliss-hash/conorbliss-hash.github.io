@@ -3,7 +3,8 @@ title: "Your AI agent had the evidence it was wrong. It kept going."
 standfirst: "Checks made while an agent works can catch errors you can't see in the finished report. They also leave the proof your customers ask for."
 date: 2026-12-07
 slug: your-ai-agent-had-the-evidence-it-was-wrong
-cover: img01.jpeg
+cover: cover_site.jpg
+theme: "Getting AI to work"
 medium: https://medium.com/@conor.bliss.henaghan/your-ai-agent-had-the-evidence-it-was-wrong-it-kept-going-278cff0909de
 ---
 ![Four panels of dots, one dot per failed agent task in one study, by the stage where the fault began: brief 13, plan 24, do the work 44 (orange), hand back 14. Brackets mark the brief and hand-back as easy to check, and the stages between as easy to skip (author’s view).](img01.jpeg)

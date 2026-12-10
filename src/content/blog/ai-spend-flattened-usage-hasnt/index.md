@@ -4,6 +4,7 @@ standfirst: ""
 date: 2026-11-17
 slug: ai-spend-flattened-usage-hasnt
 cover: img01.jpeg
+theme: "Where AI pays"
 medium: https://medium.com/@conor.bliss.henaghan/ai-spend-has-flattened-usage-hasnt-a9c050f8fa4d
 ---
 ![The top 1% of firms spend 625 times the median on AI. Three spheres sized to scale by monthly AI spend per employee, US firms paying for AI, October 2026: median $16, top 10% $801, top 1% $10,199.](img01.jpeg)

@@ -141,12 +141,14 @@ export const THEMES: { name: string; order: string[] }[] = [
 /** Posts grouped for the /blog index. Posts with no known theme go last under "More writing". */
 export const postsByTheme = (all: PostMeta[] = posts): { name: string; posts: PostMeta[] }[] => {
   const known = new Set(THEMES.map((t) => t.name));
+  // A post listed in a theme's order belongs there even if its front matter has no theme yet.
+  const themeOf = (p: PostMeta) => p.theme ?? THEMES.find((t) => t.order.includes(p.slug))?.name;
   const groups = THEMES.map((t) => {
-    const mine = all.filter((p) => p.theme === t.name);
+    const mine = all.filter((p) => themeOf(p) === t.name);
     const rank = (p: PostMeta) => (t.order.includes(p.slug) ? t.order.indexOf(p.slug) : t.order.length);
     // all is newest first, so a stable sort keeps unlisted posts newest first.
     return { name: t.name, posts: [...mine].sort((a, b) => rank(a) - rank(b)) };
   });
-  const rest = all.filter((p) => !p.theme || !known.has(p.theme));
+  const rest = all.filter((p) => !known.has(themeOf(p) ?? ""));
   return [...groups, ...(rest.length ? [{ name: "More writing", posts: rest }] : [])].filter((g) => g.posts.length);
 };

@@ -4,6 +4,7 @@ standfirst: "A manager with no engineering background can now build a working to
 date: 2026-11-24
 slug: managers-can-build-their-own-software
 cover: img01.jpeg
+theme: "Getting AI to work"
 medium: https://medium.com/@conor.bliss.henaghan/your-managers-can-now-build-their-own-software-fc2141c89cfc
 ---
 ![Customers will ask about every AI service your managers pick. Diagram: five managers’ tools each send data to an AI service, one approved and four never assessed, all leading to one customer question, “Which AI providers process our data?”, which 6 of 8 public frameworks ask.](img01.jpeg)

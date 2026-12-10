@@ -4,6 +4,7 @@ standfirst: ""
 date: 2026-11-12
 slug: use-ai-to-do-better-things
 cover: img01.jpeg
+theme: "Where AI pays"
 medium: https://medium.com/@conor.bliss.henaghan/dont-use-ai-to-do-things-better-use-it-to-do-better-things-bcbd7254577d
 ---
 ![Four plinths in a 2x2 grid: new work versus same work, inside the company versus for customers. The orange one, new work for customers, holds an open gift box.](img01.jpeg)

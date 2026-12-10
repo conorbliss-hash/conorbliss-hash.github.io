@@ -3,7 +3,8 @@ title: "Your servers have monitoring. Your list of AI systems should too."
 standfirst: "Customers ask which AI you run before they sign. A list kept by hand goes wrong without anyone noticing. It should check the systems itself and warn someone when one changes."
 date: 2026-12-08
 slug: your-list-of-ai-systems-needs-monitoring
-cover: img01.jpeg
+cover: cover_site.jpg
+theme: "Proving AI is under control"
 medium: https://medium.com/@conor.bliss.henaghan/your-servers-have-monitoring-your-list-of-ai-systems-should-too-da78392f31d2
 ---
 ![Schematic line chart of three changes over time. A register checked against the systems dips at each of three changes (new model, new data, owner leaves) and returns to all true. A register kept by hand steps down at each change and never recovers.](img01.jpeg)

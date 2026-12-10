@@ -3,7 +3,8 @@ title: "Hours saved by AI aren’t a result"
 standfirst: "The hours AI saves can be real and still change nothing you can count. They reach your numbers when someone at the top decides what the saved time becomes."
 date: 2026-12-02
 slug: hours-saved-by-ai-arent-a-result
-cover: img01.jpeg
+cover: cover_site.jpg
+theme: "Where AI pays"
 medium: https://medium.com/@conor.bliss.henaghan/hours-saved-by-ai-arent-a-result-2d5371d08247
 ---
 ![Four panels of dots, one dot per 1% of AI uses: 55 more output, 19 costs cut (orange), 7 kept by staff, 19 nothing yet.](img01.jpeg)
