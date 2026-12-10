@@ -11,11 +11,10 @@ import { trackEvent } from "@/lib/analytics";
 
 import { posts } from "@/lib/blog";
 
-// The four newest posts on the site, so a new post shows here as soon as it is synced.
-// Posts with a palette-matched site cover from Writing & research (linkedin/charts/site_covers.py, 960x600) use it;
-// the rest use the post's own cover.
-// Post covers are exhibits of varying shapes, so they are shown whole (contain) rather than cropped.
-type Article = { title: string; subtitle: string; link: string; image?: string; whole?: boolean };
+// The four newest posts that have a palette-matched site cover from Writing & research
+// (linkedin/charts/site_covers.py, 960x600). A new post shows here once its site cover is added below,
+// so the cards keep one blue theme instead of mixing in the posts' own exhibit covers.
+type Article = { title: string; subtitle: string; link: string; image: string };
 
 const siteCovers: Record<string, string> = {
   "managers-can-build-their-own-software": b13Img,
@@ -24,13 +23,15 @@ const siteCovers: Record<string, string> = {
   "iso-42001-audits-your-process-not-your-ai": isoImg,
 };
 
-const articles: Article[] = posts.slice(0, 4).map((p) => ({
-  title: p.title,
-  subtitle: p.description,
-  link: `/blog/${p.slug}/`,
-  image: siteCovers[p.slug] ?? p.cover,
-  whole: !siteCovers[p.slug],
-}));
+const articles: Article[] = posts
+  .filter((p) => siteCovers[p.slug])
+  .slice(0, 4)
+  .map((p) => ({
+    title: p.title,
+    subtitle: p.description,
+    link: `/blog/${p.slug}/`,
+    image: siteCovers[p.slug],
+  }));
 
 // Moves the card's spotlight (see .spotlight-card in index.css) to the cursor.
 const trackSpotlight = (e: React.PointerEvent<HTMLElement>) => {
@@ -49,7 +50,7 @@ const ArticleCard = ({ article }: { article: Article }) => (
     onPointerMove={trackSpotlight}
     className="spotlight-card group rounded-lg border border-border bg-background hover:border-primary/50 transition-all overflow-hidden shadow-sm hover:shadow-lg hover:shadow-primary/5"
   >
-    <div className={`aspect-[16/10] overflow-hidden${article.whole ? " bg-white" : ""}`}>
+    <div className="aspect-[16/10] overflow-hidden">
       {article.image ? (
         <img
           src={article.image}
@@ -57,7 +58,7 @@ const ArticleCard = ({ article }: { article: Article }) => (
           loading="lazy"
           width={960}
           height={600}
-          className={`w-full h-full ${article.whole ? "object-contain" : "object-cover"} group-hover:scale-105 transition-transform duration-500`}
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
       ) : (
         <div aria-hidden className="flex h-full w-full items-end bg-gradient-to-br from-primary/25 via-primary/10 to-card p-4">
