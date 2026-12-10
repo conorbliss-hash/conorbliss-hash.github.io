@@ -3,6 +3,7 @@ title: "Define your metrics before you let an agent calculate them"
 standfirst: ""
 date: 2026-07-16
 slug: the-boring-prerequisite-for-agentic-ai
+theme: "Getting AI to work"
 cover: img01.jpeg
 medium: https://medium.com/@conor.bliss.henaghan/the-boring-prerequisite-for-agentic-ai-07deb166ab7b
 ---

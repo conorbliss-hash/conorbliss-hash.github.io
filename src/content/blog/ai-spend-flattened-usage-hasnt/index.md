@@ -13,7 +13,7 @@ medium: https://medium.com/@conor.bliss.henaghan/ai-spend-has-flattened-usage-ha
 
 For three years, the line for business spending on AI only went up, now it has bent. Put that next to the growing doubts about AI returns, and it’s tempting to read it as the moment when the AI bubble is showing signs of popping.
 
-I think that reading is wrong. Firm’s bills are price times volume, and right now those two are moving in opposite directions. Useage is still climbing fast though the price is falling faster than almost any technology before it. Spending that remains is concentrated in a small group of firms, and a small group of people inside them, who are pulling away from everyone else. Each of those tells you something different about where AI is paying off.
+I think that reading is wrong. Firms’ bills are price times volume, and right now those two are moving in opposite directions. Usage is still climbing fast though the price is falling faster than almost any technology before it. Spending that remains is concentrated in a small group of firms, and a small group of people inside them, who are pulling away from everyone else. Each of those tells you something different about where AI is paying off.
 
 ### The headline: spending has levelled off
 

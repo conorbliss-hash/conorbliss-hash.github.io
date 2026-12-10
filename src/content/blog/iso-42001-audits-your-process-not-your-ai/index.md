@@ -3,6 +3,7 @@ title: "ISO 42001 audits your process. It doesn’t audit your AI."
 standfirst: ""
 date: 2026-06-28
 slug: iso-42001-audits-your-process-not-your-ai
+theme: "Proving AI is under control"
 cover: img01.jpeg
 medium: https://medium.com/@conor.bliss.henaghan/iso-42001-audits-your-process-it-doesnt-audit-your-ai-0a99d87b3dcc
 ---
