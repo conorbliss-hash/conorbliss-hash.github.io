@@ -3,7 +3,7 @@ title: "Attackers now strike before the patch. A monthly cycle can’t keep up."
 standfirst: "Binance lost $6.3 billion to hackers in late October. AI is making attacks like this faster, while most firms still take weeks to fix and detect them. What that means if you don’t have a security team."
 date: 2026-11-08
 slug: why-so-many-companies-are-getting-hacked
-cover: img01.jpeg
+cover: cover_site.jpg
 theme: "Proving AI is under control"
 medium: https://medium.com/@conor.bliss.henaghan/why-so-many-companies-are-getting-hacked-right-now-43eaa5cb524b
 ---

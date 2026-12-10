@@ -3,7 +3,7 @@ title: "AI speeds up the work, not the results"
 standfirst: "AI has made drafts, options and analysis almost free. Some of that extra work finds better answers; much of it just piles up in front of the people who have to check it. The difference is decided before the work starts: name the result, then decide how wide to explore."
 date: 2026-11-23
 slug: ai-speeds-up-the-work-not-the-results
-cover: img01.jpeg
+cover: cover_site.jpg
 theme: "Where AI pays"
 medium: https://medium.com/@conor.bliss.henaghan/ai-speeds-up-the-work-not-the-results-de962ad7572b
 ---

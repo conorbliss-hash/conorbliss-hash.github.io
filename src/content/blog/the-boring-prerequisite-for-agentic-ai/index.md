@@ -4,7 +4,7 @@ standfirst: ""
 date: 2026-07-16
 slug: the-boring-prerequisite-for-agentic-ai
 theme: "Getting AI to work"
-cover: img01.jpeg
+cover: cover_site.jpg
 medium: https://medium.com/@conor.bliss.henaghan/the-boring-prerequisite-for-agentic-ai-07deb166ab7b
 ---
 ![An orange folder labelled Definition, with three cords running to a dashboard, an agent and a report: one written definition that every tool reads.](img01.jpeg)

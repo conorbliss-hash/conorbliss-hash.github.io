@@ -3,7 +3,7 @@ title: "AI spend has flattened. Usage hasn’t."
 standfirst: ""
 date: 2026-11-17
 slug: ai-spend-flattened-usage-hasnt
-cover: img01.jpeg
+cover: cover_site.jpg
 theme: "Where AI pays"
 medium: https://medium.com/@conor.bliss.henaghan/ai-spend-has-flattened-usage-hasnt-a9c050f8fa4d
 ---

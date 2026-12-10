@@ -3,7 +3,7 @@ title: "Your managers can now build their own software"
 standfirst: "A manager with no engineering background can now build a working tool around their own job in about a week, using an AI coding agent. That is a cheap way to get more done without hiring. It is also a new route for customer data into AI services nobody approved. The answer is to say yes, with five rules."
 date: 2026-11-24
 slug: managers-can-build-their-own-software
-cover: img01.jpeg
+cover: cover_site.jpg
 theme: "Getting AI to work"
 medium: https://medium.com/@conor.bliss.henaghan/your-managers-can-now-build-their-own-software-fc2141c89cfc
 ---
