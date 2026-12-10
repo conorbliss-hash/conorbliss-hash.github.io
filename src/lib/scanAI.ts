@@ -11,7 +11,7 @@ export const noAIFound = (scan: {
   prefill: { profile: Profile; confidence: Partial<Record<keyof Profile, Confidence>> };
   gaps?: { id: string }[];
   pages?: { kind: string }[];
-  readiness?: { answered: number; contradicted: number };
+  readiness?: { answered: number; contradicted: number; checked?: { id: string; status: string }[] };
 }): boolean => {
   const p = scan.prefill.profile;
   const c = scan.prefill.confidence;
@@ -24,10 +24,17 @@ export const noAIFound = (scan: {
     c.highRisk !== "inferred" &&
     !(scan.gaps ?? []).some((g) => isAIGap(g.id)) &&
     !(scan.pages ?? []).some((x) => x.kind === "ai") &&
-    !scan.readiness?.answered &&
-    !scan.readiness?.contradicted
+    !aiQuestionAnswered(scan.readiness)
   );
 };
+
+// Questions that aren't about AI: a privacy policy saying where data is stored answers "location"
+// on almost any site, so it mustn't count as a sign of AI.
+const NON_AI_QUESTIONS = new Set(["location"]);
+const aiQuestionAnswered = (r?: { answered: number; contradicted: number; checked?: { id: string; status: string }[] }) =>
+  r?.checked
+    ? r.checked.some((q) => !NON_AI_QUESTIONS.has(q.id) && q.status !== "silent")
+    : Boolean(r?.answered || r?.contradicted);
 
 /** Gaps that are about AI. With no AI found they'd be noise; the rest (DORA, NIS2, privacy,
  * contradictions, placeholder text) still matter to a customer's reviewer. */

@@ -38,6 +38,18 @@ describe("noAIFound uses the whole scan", () => {
   });
 });
 
+describe("noAIFound ignores non-AI questions", () => {
+  const base = scan({});
+  const r = (checked: { id: string; status: string }[]) => ({ answered: checked.filter((q) => q.status === "answered").length, contradicted: 0, checked });
+  it("a data-location answer alone is not a sign of AI", () => {
+    expect(noAIFound({ ...base, readiness: r([{ id: "location", status: "answered" }, { id: "features", status: "silent" }]) })).toBe(true);
+  });
+  it("an answered or claimed AI question is", () => {
+    expect(noAIFound({ ...base, readiness: r([{ id: "training", status: "answered" }]) })).toBe(false);
+    expect(noAIFound({ ...base, readiness: r([{ id: "ai-act-role", status: "claimed" }]) })).toBe(false);
+  });
+});
+
 describe("isAIGap", () => {
   it("splits AI gaps from the ones that matter without AI", () => {
     expect(isAIGap("ai-no-statement")).toBe(true);
