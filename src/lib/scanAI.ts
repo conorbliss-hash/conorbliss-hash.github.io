@@ -33,3 +33,27 @@ export const noAIFound = (scan: {
  * contradictions, placeholder text) still matter to a customer's reviewer. */
 const AI_GAP = /^(broad-ai-act-claim|high-risk-no-governance|vendor-not-on-subprocessor-list|no-subprocessor-list|llm-provider-unnamed|ai-no-statement|privacy-silent-on-ai|ai-faces-users|security-certified-ai-not)/;
 export const isAIGap = (id: string) => AI_GAP.test(id);
+
+/** The profile the rules map starts from after a scan. When the scan saw signs of AI (so it isn't a
+ * no-AI result) but couldn't tell how the company uses it, aiUse comes back "none", and the map
+ * would say no AI rules apply right under an AI answer pack. "internal" is the least we can assume:
+ * it shows only the duties every AI user has (AI literacy, GDPR), not the provider duties. The page
+ * says it was set this way so the visitor can change it. */
+export const mapProfile = (scan: Parameters<typeof noAIFound>[0]): { profile: Profile; aiAssumed: boolean } => {
+  const p = scan.prefill.profile;
+  if (p.aiUse === "none" && !noAIFound(scan)) return { profile: { ...p, aiUse: "internal" }, aiAssumed: true };
+  return { profile: p, aiAssumed: false };
+};
+
+/** Where the site's pages disagree. One list drives the "Fix first" cards, the headline and the
+ * "where your pages disagree" tile, so the numbers always match. */
+export const disagreements = <G extends { id: string }>(gaps: G[]): G[] => gaps.filter((g) => g.id.startsWith("inconsistency"));
+
+/** A visitor-friendly message for a failed scan. The scanner's own error text (TLS alerts, fetch
+ * errors) is for the console, not the page. */
+export const scanErrorMessage = (status: number): string => {
+  if (status === 400) return "That doesn't look like a website address. Try something like yourcompany.com.";
+  if (status === 429) return "You've reached the scan limit for now. Try again in an hour, or answer the questions instead.";
+  if (status === 503) return "Scanning is paused for today. Answer the questions instead, or try tomorrow.";
+  return "We couldn't open that site. Check the address or try it with www., or answer the questions instead.";
+};

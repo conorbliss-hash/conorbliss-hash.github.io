@@ -314,6 +314,9 @@ const IntelligenceOnTap = () => {
   const [decidesAboutPeople, setDecidesAboutPeople] = useState(false);
   const [showAsk, setShowAsk] = useState(false);
   const [showWatch, setShowWatch] = useState(false);
+  // Why the map's AI setting is what it is: the visitor said "no AI" (scan question or the form), or the
+  // scan saw signs of AI but not how it's used, so the map assumed internal use. null: nothing to explain.
+  const [aiNote, setAiNote] = useState<"saidNo" | "assumed" | null>(null);
 
   useEffect(() => {
     trackPageview();
@@ -374,11 +377,15 @@ const IntelligenceOnTap = () => {
           <div className="mt-6">
             {SCAN_ENABLED ? (
               <SiteScan
-                onPrefill={(p) => {
+                onPrefill={(p, aiAssumed) => {
                   load(p);
                   setMode("scanned");
+                  setAiNote(aiAssumed ? "assumed" : null);
                 }}
-                onUsesAI={() => setProfile((p) => (p.aiUse === "none" ? { ...p, aiUse: "internal" } : p))}
+                onAIAnswer={(usesAI) => {
+                  if (usesAI) setProfile((p) => (p.aiUse === "none" ? { ...p, aiUse: "internal" } : p));
+                  setAiNote(usesAI ? null : "saidNo");
+                }}
               />
             ) : (
               <ScanRequest profile={profile} isExample={mode === "start"} />
@@ -387,7 +394,7 @@ const IntelligenceOnTap = () => {
 
           <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
             <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-            <span>Free, no sign-up. Reads public pages only; nothing is stored.</span>
+            <span>Free, no sign-up. Reads public pages only.</span>
           </p>
 
           {mode === "start" && (
@@ -463,6 +470,7 @@ const IntelligenceOnTap = () => {
                   type="button"
                   onClick={() => {
                     load(BLANK_PROFILE);
+                    setAiNote(null);
                     setMode("questions");
                     trackEvent("Questions chosen", {});
                   }}
@@ -492,10 +500,17 @@ const IntelligenceOnTap = () => {
               ) : (
                 <p className="mt-1 text-sm text-muted-foreground">Pick where you sell and how you use AI to see your rules.</p>
               )}
-              {profile.aiUse === "none" && mode === "scanned" && (
+              {/* Only explain "no AI rules" once the visitor has said so, never from the scan alone. */}
+              {profile.aiUse === "none" && aiNote === "saidNo" && (
                 <p className="mt-2 text-sm text-muted-foreground">
-                  No AI rules are shown, because the answer below says you don't use AI.
+                  No AI rules are shown, because you said you don't use AI.
                   {results.length > 0 && " The rules listed apply to you whether or not you use AI."}
+                </p>
+              )}
+              {profile.aiUse === "internal" && aiNote === "assumed" && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Your site mentions AI but not how you use it, so this shows only the rules every company using AI has. If AI is part of
+                  your product, change "How do you use AI?" below.
                 </p>
               )}
             </div>
@@ -539,7 +554,14 @@ const IntelligenceOnTap = () => {
                 </Field>
                 <Field label="How do you use AI?">
                   {AI_USE.map((o) => (
-                    <Chip key={o.value} on={profile.aiUse === o.value} onClick={() => set("aiUse", o.value)}>
+                    <Chip
+                      key={o.value}
+                      on={profile.aiUse === o.value}
+                      onClick={() => {
+                        set("aiUse", o.value);
+                        setAiNote(o.value === "none" ? "saidNo" : null);
+                      }}
+                    >
                       {o.label}
                     </Chip>
                   ))}

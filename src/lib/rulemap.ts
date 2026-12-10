@@ -118,6 +118,9 @@ export function buildMap(p: Profile, today = new Date()): RuleResult[] {
   const builds = p.aiUse === "product" || p.aiUse === "own_models";
   const euMarket = p.countries.some((c) => c !== "NO");
   const has = (c: Customer) => p.customers.includes(c);
+  // Dated duties read differently once their date has passed ("since", not "by"), so cards follow `today`.
+  const since = (iso: string) => today >= new Date(iso);
+  const omnibusDec = since("2026-12-02");
   const annexIII = p.highRisk.filter((h) => h !== "medical");
 
   if (hasAI && euMarket) {
@@ -134,7 +137,11 @@ export function buildMap(p: Profile, today = new Date()): RuleResult[] {
         "Record the training or guidance each group has had.",
         "Screen each system against the banned list, such as emotion recognition at work and social scoring.",
         ...(builds && p.facesUsers
-          ? ["If you offer image, video or audio generation, put safeguards against sexual deepfakes and abuse material in place before 2 Dec 2026 (new bans added by the Omnibus)."]
+          ? [
+              omnibusDec
+                ? "If you offer image, video or audio generation, keep safeguards against sexual deepfakes and abuse material in place (new bans added by the Omnibus, in force since 2 Dec 2026)."
+                : "If you offer image, video or audio generation, put safeguards against sexual deepfakes and abuse material in place before 2 Dec 2026 (new bans added by the Omnibus).",
+            ]
           : []),
       ],
       asks: ["Can you list every AI feature in the product, with its model and vendor?"],
@@ -151,9 +158,13 @@ export function buildMap(p: Profile, today = new Date()): RuleResult[] {
       // Disclosure applies since 2 Aug 2026; the Omnibus gave generative systems already on the
       // market until 2 Dec 2026 for machine-readable marking (Art. 50(2)), so that's the date to show.
       date: "2026-12-02",
-      dateLabel: "Since 2 Aug 2026 · marking for older systems by 2 Dec 2026",
+      dateLabel: omnibusDec
+        ? "Since 2 Aug 2026 · marking for older systems since 2 Dec 2026"
+        : "Since 2 Aug 2026 · marking for older systems by 2 Dec 2026",
       why: builds
-        ? "Your AI talks to people or produces content they see. As its provider, you must tell users it's AI and mark generated content in a machine-readable way. If your generative AI was on the market before 2 Aug 2026, the marking is due by 2 Dec 2026."
+        ? `Your AI talks to people or produces content they see. As its provider, you must tell users it's AI and mark generated content in a machine-readable way. If your generative AI was on the market before 2 Aug 2026, the marking ${
+            omnibusDec ? "has been due since 2 Dec 2026" : "is due by 2 Dec 2026"
+          }.`
         : "Your AI talks to people or produces content they see. The vendor that provides it handles the AI notice and machine-readable marking; as the user, you label deepfakes and AI-written text you publish on matters of public interest.",
       actions: builds
         ? ["Add a clear notice wherever a user chats with AI.", "Mark AI-generated text, images, audio or video in a machine-readable way."]
@@ -301,9 +312,9 @@ export function buildMap(p: Profile, today = new Date()): RuleResult[] {
       law: "Consumer Credit Directive",
       title: lender ? "Automated credit decisions for consumers" : "Your lender customers' new consumer credit rules",
       // Applies from 20 Nov 2026; show it as coming until then so the card and timeline agree.
-      status: today >= new Date("2026-11-20") ? "now" : "soon",
+      status: since("2026-11-20") ? "now" : "soon",
       date: "2026-11-20",
-      dateLabel: "From 20 Nov 2026, through national law",
+      dateLabel: since("2026-11-20") ? "Since 20 Nov 2026, through national law" : "From 20 Nov 2026, through national law",
       why: lender
         ? "When creditworthiness is assessed by automated processing, consumers can ask for a human to review the decision, get a meaningful explanation of it, and contest it (Art. 18(8)). Special-category data such as health may not be used (Art. 18(3)). Sweden, Denmark and Finland apply it from 20 Nov 2026; Norway hasn't adopted it yet."
         : "Your lender customers must explain automated credit decisions and offer human review (Art. 18(8)). They will ask you to make that possible.",
@@ -399,9 +410,10 @@ export function buildMap(p: Profile, today = new Date()): RuleResult[] {
       id: "pld",
       law: "Product Liability Directive",
       title: "Strict liability for software and AI",
-      status: "soon",
+      // Applies to products placed on the market from 9 Dec 2026; "now" from that day, like CCD2.
+      status: since("2026-12-09") ? "now" : "soon",
       date: "2026-12-09",
-      dateLabel: "For products placed on the market from 9 Dec 2026",
+      dateLabel: since("2026-12-09") ? "For products placed on the market since 9 Dec 2026" : "For products placed on the market from 9 Dec 2026",
       why: "Software, including AI systems, now counts as a product. If a defect causes damage, you can be liable without fault, and a missing security update can count as a defect. Courts can order you to disclose evidence and presume a defect in complex cases.",
       actions: [
         "Check your product-liability insurance covers software and AI.",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { BLANK_PROFILE, type Profile } from "./rulemap";
-import { isAIGap, noAIFound } from "./scanAI";
+import { disagreements, isAIGap, mapProfile, noAIFound, scanErrorMessage } from "./scanAI";
 
 const scan = (over: Partial<Profile>, aiUse: "found" | "inferred" | "unknown" = "unknown") => {
   const prefill = { profile: { ...BLANK_PROFILE, ...over }, confidence: { aiUse } as Record<string, "found" | "inferred" | "unknown"> };
@@ -46,5 +46,32 @@ describe("isAIGap", () => {
     expect(isAIGap("no-privacy-policy-found")).toBe(false);
     expect(isAIGap("inconsistency:0:location")).toBe(false);
     expect(isAIGap("placeholder-content")).toBe(false);
+  });
+});
+
+describe("mapProfile", () => {
+  it("signs of AI with no stated use: the map assumes the least (internal use), and says so", () => {
+    const s = { ...scan({}), readiness: { answered: 2, contradicted: 0 } };
+    expect(mapProfile(s)).toEqual({ profile: { ...BLANK_PROFILE, aiUse: "internal" }, aiAssumed: true });
+  });
+  it("a no-AI scan stays no AI until the visitor answers", () => {
+    expect(mapProfile(scan({}))).toEqual({ profile: BLANK_PROFILE, aiAssumed: false });
+  });
+  it("a stated AI use is kept as it is", () => {
+    expect(mapProfile(scan({ aiUse: "product" }, "found")).profile.aiUse).toBe("product");
+  });
+});
+
+describe("disagreements", () => {
+  it("counts only the clashes between pages", () => {
+    const gaps = [{ id: "inconsistency:0:markets" }, { id: "inconsistency:1:data" }, { id: "finance-no-dora" }];
+    expect(disagreements(gaps).length).toBe(2);
+  });
+});
+
+describe("scanErrorMessage", () => {
+  it("never passes on the scanner's raw text", () => {
+    for (const code of [400, 422, 429, 500, 503]) expect(scanErrorMessage(code)).not.toMatch(/error sending request|fatal alert/i);
+    expect(scanErrorMessage(422)).toMatch(/couldn't open that site/);
   });
 });

@@ -5,7 +5,7 @@ import { AnswerPack } from "@/components/iot/AnswerPack";
 import { FollowUp } from "@/components/iot/FollowUp";
 import type { Evidence, Readiness } from "@/lib/answerPack";
 import { trackEvent } from "@/lib/analytics";
-import { isAIGap, noAIFound } from "@/lib/scanAI";
+import { disagreements, isAIGap, mapProfile, noAIFound, scanErrorMessage } from "@/lib/scanAI";
 import type { Profile } from "@/lib/rulemap";
 
 // Talks to the scan-site edge function in the private intelligence-on-tap-scanner repo.
@@ -32,11 +32,12 @@ const SEVERITY: Record<Gap["severity"], { label: string; pill: string }> = {
   low: { label: "Minor", pill: "bg-muted text-muted-foreground" },
 };
 
-const packHeadline = (r: Readiness) => {
+// `clashes` is the same count the "where your pages disagree" tile and the "Fix first" cards use.
+const packHeadline = (r: Readiness, clashes: number) => {
   const lead = r.answered
     ? `${r.answered} of the 20 questions customers ask about your AI, answered from your own pages`
     : "Your site doesn't yet answer any of the 20 questions customers ask about your AI";
-  return r.contradicted ? `${lead}, and ${r.contradicted} where your pages disagree` : lead;
+  return clashes ? `${lead}, and ${clashes} place${clashes === 1 ? "" : "s"} where your pages disagree` : lead;
 };
 
 const host = (u: string) => {
@@ -77,8 +78,15 @@ const GapCard = ({ g }: { g: Gap }) => (
   </article>
 );
 
-// onUsesAI: the scan found no AI but the visitor says they use it (staff tools, features not on the site).
-export const SiteScan = ({ onPrefill, onUsesAI }: { onPrefill: (p: Profile) => void; onUsesAI?: () => void }) => {
+// onPrefill: the map's starting profile; aiAssumed when the scan saw AI but not how it's used (see mapProfile).
+// onAIAnswer: the scan found no AI and the visitor answered whether they use it (staff tools, features not on the site).
+export const SiteScan = ({
+  onPrefill,
+  onAIAnswer,
+}: {
+  onPrefill: (p: Profile, aiAssumed: boolean) => void;
+  onAIAnswer?: (usesAI: boolean) => void;
+}) => {
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -107,9 +115,15 @@ export const SiteScan = ({ onPrefill, onUsesAI }: { onPrefill: (p: Profile) => v
         signal: ctrl.signal,
       });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error ?? "The scan failed. Answer the questions instead.");
+      if (!res.ok) {
+        // The scanner's own text (TLS alerts, fetch errors) stays in the console.
+        console.warn("Scan failed", res.status, body.error);
+        setError(scanErrorMessage(res.status));
+        return;
+      }
       setResult(body as ScanResult);
-      onPrefill((body as ScanResult).prefill.profile);
+      const start = mapProfile(body as ScanResult);
+      onPrefill(start.profile, start.aiAssumed);
       trackEvent("Site scanned", { gaps: (body as ScanResult).gaps.length, cached: Boolean(body.cached) });
     } catch (err) {
       setError(
@@ -117,10 +131,9 @@ export const SiteScan = ({ onPrefill, onUsesAI }: { onPrefill: (p: Profile) => v
           ? "The scan took too long. Try again, or answer the questions instead."
           : err instanceof TypeError
             ? "Couldn't reach the scanner. Try again, or answer the questions instead."
-            : err instanceof Error
-              ? err.message
-            : "The scan failed.",
+            : scanErrorMessage(0),
       );
+      if (!(err instanceof DOMException) && !(err instanceof TypeError)) console.warn("Scan failed", err);
     } finally {
       clearTimeout(timer);
       setBusy(false);
@@ -128,15 +141,19 @@ export const SiteScan = ({ onPrefill, onUsesAI }: { onPrefill: (p: Profile) => v
   };
 
   const flagged = result ? result.gaps.filter((g) => g.severity !== "low").length : 0;
-  const clashes = result ? result.gaps.filter((g) => g.id.startsWith("inconsistency")) : [];
-  const others = result ? result.gaps.filter((g) => !g.id.startsWith("inconsistency")) : [];
+  const clashes = result ? disagreements(result.gaps) : [];
+  // High-severity findings are shown open under "Fix first" with the clashes; medium and low stay folded.
+  const high = result ? result.gaps.filter((g) => g.severity === "high" && !clashes.includes(g)) : [];
+  const others = result ? result.gaps.filter((g) => !clashes.includes(g) && !high.includes(g)) : [];
   // No AI on the site: don't lead with 20 AI questions it "fails". Ask first; keep the non-AI findings.
   const noAI = result ? noAIFound(result) && aiChoice !== "yes" : false;
   const notAboutAI = result ? result.gaps.filter((g) => !isAIGap(g.id)) : [];
+  const notAboutAIHigh = notAboutAI.filter((g) => g.severity === "high");
+  const notAboutAIRest = notAboutAI.filter((g) => g.severity !== "high");
   const chooseAI = (yes: boolean) => {
     setAiChoice(yes ? "yes" : "no");
     trackEvent("No AI found answered", { usesAI: yes });
-    if (yes) onUsesAI?.();
+    onAIAnswer?.(yes);
   };
 
   return (
@@ -217,13 +234,22 @@ export const SiteScan = ({ onPrefill, onUsesAI }: { onPrefill: (p: Profile) => v
                   AI?" below.
                 </p>
               )}
-              {notAboutAI.length > 0 && (
+              {notAboutAIHigh.length > 0 && (
+                <div className="space-y-3">
+                  <h3 className="font-display text-base font-semibold">Fix first: not about AI, but a customer's reviewer would notice</h3>
+                  {notAboutAIHigh.map((g) => (
+                    <GapCard key={g.id} g={g} />
+                  ))}
+                </div>
+              )}
+              {notAboutAIRest.length > 0 && (
                 <details className="group">
                   <summary className="cursor-pointer list-none text-sm font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
-                    Not about AI: {notAboutAI.length} thing{notAboutAI.length === 1 ? "" : "s"} a customer's reviewer would still notice
+                    {notAboutAIHigh.length ? `${notAboutAIRest.length} more` : `Not about AI: ${notAboutAIRest.length}`} thing
+                    {notAboutAIRest.length === 1 ? "" : "s"} a customer's reviewer would still notice
                   </summary>
                   <div className="mt-3 space-y-3">
-                    {notAboutAI.map((g) => (
+                    {notAboutAIRest.map((g) => (
                       <GapCard key={g.id} g={g} />
                     ))}
                   </div>
@@ -235,26 +261,31 @@ export const SiteScan = ({ onPrefill, onUsesAI }: { onPrefill: (p: Profile) => v
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-primary">Your free AI answer pack</p>
                 <h2 className="mt-1 font-display text-xl font-semibold leading-snug">
-                  {packHeadline(result.readiness)}
+                  {packHeadline(result.readiness, clashes.length)}
                 </h2>
                 <p className="mt-1 text-sm text-muted-foreground">
                   These are the 20 AI questions customers' security and procurement reviewers ask most. Open any question to see the draft,
                   copy it, or download all 20 for your next questionnaire. Read from {result.pages.length} public pages.
                 </p>
               </div>
-              {clashes.length > 0 && (
+              {clashes.length + high.length > 0 && (
                 <div className="space-y-3">
-                  <h3 className="font-display text-base font-semibold">Fix first: your pages disagree</h3>
-                  {clashes.map((g) => (
+                  <h3 className="font-display text-base font-semibold">{high.length ? "Fix first" : "Fix first: your pages disagree"}</h3>
+                  {[...clashes, ...high].map((g) => (
                     <GapCard key={g.id} g={g} />
                   ))}
                 </div>
               )}
-              <AnswerPack readiness={result.readiness} origin={result.origin} company={result.claims?.company_name} />
+              <AnswerPack
+                readiness={result.readiness}
+                disagree={clashes.length}
+                origin={result.origin}
+                company={result.claims?.company_name}
+              />
               {others.length > 0 && (
                 <details className="group">
                   <summary className="cursor-pointer list-none text-sm font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
-                    {others.length} other thing{others.length === 1 ? "" : "s"} a reviewer would notice
+                    {others.length} {clashes.length + high.length ? "more" : "other"} thing{others.length === 1 ? "" : "s"} a reviewer would notice
                   </summary>
                   <div className="mt-3 space-y-3">
                     {others.map((g) => (

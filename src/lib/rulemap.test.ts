@@ -123,6 +123,40 @@ describe("rule map golden profiles", () => {
     expect(now.slice(-2)).toEqual(["ai-act-baseline", "gdpr-ai"]);
   });
 
+  // Dated cards follow `today`: before the date they're "Coming" with "by/from"; after it they apply
+  // now and say "since". Added after the 10 Dec 2026 user test found past dates still shown as coming.
+  it("product liability is coming before 9 Dec 2026 and applies from that day", () => {
+    const seller = with_({ countries: ["SE"], aiUse: "product" });
+    const before = buildMap(seller, new Date("2026-12-08")).find((r) => r.id === "pld");
+    const after = buildMap(seller, new Date("2026-12-10")).find((r) => r.id === "pld");
+    expect(before?.status).toBe("soon");
+    expect(before?.dateLabel).toMatch(/from 9 Dec 2026/);
+    expect(after?.status).toBe("now");
+    expect(after?.dateLabel).toMatch(/since 9 Dec 2026/);
+  });
+
+  it("AI Act marking and deepfake deadlines read as past after 2 Dec 2026", () => {
+    const gen = with_({ countries: ["SE"], aiUse: "product", facesUsers: true });
+    const at = (d: string) => buildMap(gen, new Date(d));
+    const text = (rs: ReturnType<typeof buildMap>) => rs.map((r) => [r.dateLabel, r.why, ...r.actions].join(" ")).join(" ");
+    expect(text(at("2026-11-30"))).toMatch(/by 2 Dec 2026/);
+    expect(text(at("2026-11-30"))).toMatch(/before 2 Dec 2026/);
+    const later = text(at("2026-12-10"));
+    expect(later).not.toMatch(/by 2 Dec 2026|before 2 Dec 2026/);
+    expect(later).toMatch(/since 2 Dec 2026/);
+  });
+
+  it("no card shows a passed date as still to come on 10 Dec 2026", () => {
+    const today = new Date("2026-12-10");
+    const everything = with_({
+      countries: ["SE"], firmType: "financial", customers: ["consumers", "finance", "public", "health"], aiUse: "own_models",
+      facesUsers: true, personalData: "yes", highRisk: ["credit", "hr"], installable: true, size: "large",
+    });
+    for (const r of buildMap(everything, today)) {
+      if (r.status === "soon") expect(new Date(r.date!) > today, r.id).toBe(true);
+    }
+  });
+
   it("product liability card is only for EU sellers of software products", () => {
     expect(ids(with_({ countries: ["NO"], aiUse: "product", personalData: "no" }))).not.toContain("pld");
     expect(ids(with_({ countries: ["SE"], size: "small", aiUse: "internal", personalData: "no" }))).not.toContain("pld");
