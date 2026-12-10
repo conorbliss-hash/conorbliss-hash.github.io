@@ -1,7 +1,7 @@
 // Pre-renders the home page into dist/index.html so the shipped HTML carries the
 // real content (for crawlers, link previews, and a fast first paint before JS runs).
 // Runs after `vite build` (client) and `vite build --ssr` (server entry).
-import { readFile, writeFile, rm, mkdir } from "node:fs/promises";
+import { readFile, writeFile, rm, mkdir, access } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import path from "node:path";
 
@@ -54,7 +54,7 @@ console.log(`prerender: wrote dist/intelligence-on-tap/index.html (${(toolPage.l
 
 // Blog: /blog/ and /blog/<slug>/ get their own pre-rendered pages and meta, plus an RSS feed and a sitemap.
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const withMeta = (body, { title, desc, url, image, type = "website", article }) => {
+const withMeta = (body, { title, desc, url, image, imageAlt, type = "website", article }) => {
   const t = esc(title);
   const d = esc(blog.metaDescription(desc));
   // Posts also carry their publish date and a BlogPosting record, so search engines can show the date.
@@ -84,6 +84,7 @@ const withMeta = (body, { title, desc, url, image, type = "website", article }) 
     .replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${image}$2`)
     .replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${image}$2`)
     .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
+    .replace(/(<meta property="og:image" content="[^"]*" \/>\n)/, (m) => (imageAlt ? `${m}    <meta property="og:image:alt" content="${esc(imageAlt)}" />\n    <meta name="twitter:image:alt" content="${esc(imageAlt)}" />\n` : m))
     .replace("</head>", () => `    <link rel="alternate" type="application/rss+xml" title="Conor Bliss: Writing" href="${blog.site}/blog/feed.xml" />\n${articleHead}  </head>`);
   for (const [k, v] of [["og:title", t], ["og:url", url], ["og:image", image], ["canonical", url]]) {
     if (!out.includes(v)) throw new Error(`prerender: ${k} missing for ${url}`);
@@ -91,12 +92,17 @@ const withMeta = (body, { title, desc, url, image, type = "website", article }) 
   return out;
 };
 
+// Social preview per post: public/blog/<slug>/og.jpg (1200x630, made by sync-blog.mjs), else the cover.
+const exists = (f) => access(f).then(() => true, () => false);
+const ogImage = async (p) => ((await exists(path.join(dist, "blog", p.slug, "og.jpg"))) ? `/blog/${p.slug}/og.jpg` : p.cover);
+const featured = blog.posts.find((p) => p.slug === blog.featuredSlug) ?? blog.posts[0];
+
 const blogIndexHtml = renderBlogIndex();
 if (!blogIndexHtml.includes("<h1")) throw new Error("prerender: /blog rendered without an <h1>");
 await mkdir(path.join(dist, "blog"), { recursive: true });
 await writeFile(
   path.join(dist, "blog", "index.html"),
-  withMeta(blogIndexHtml, { title: blog.title, desc: blog.description, url: `${blog.site}/blog/`, image: `${blog.site}${blog.posts[0]?.cover ?? "/og-image.jpg"}` }),
+  withMeta(blogIndexHtml, { title: blog.title, desc: blog.description, url: `${blog.site}/blog/`, image: featured ? `${blog.site}${await ogImage(featured)}` : `${blog.site}/og-image.jpg`, imageAlt: featured?.title }),
 );
 for (const p of blog.posts) {
   const body = renderBlogPost(p.slug);
@@ -106,7 +112,7 @@ for (const p of blog.posts) {
   await mkdir(path.join(dist, "blog", p.slug), { recursive: true });
   await writeFile(
     path.join(dist, "blog", p.slug, "index.html"),
-    withMeta(body, { title: `${p.title} | Conor Bliss`, desc: p.description, url: `${blog.site}/blog/${p.slug}/`, image: `${blog.site}${p.cover}`, type: "article", article: p }),
+    withMeta(body, { title: `${p.title} | Conor Bliss`, desc: p.description, url: `${blog.site}/blog/${p.slug}/`, image: `${blog.site}${await ogImage(p)}`, imageAlt: p.title, type: "article", article: p }),
   );
 }
 

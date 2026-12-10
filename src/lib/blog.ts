@@ -152,3 +152,37 @@ export const postsByTheme = (all: PostMeta[] = posts): { name: string; posts: Po
   const rest = all.filter((p) => !known.has(themeOf(p) ?? ""));
   return [...groups, ...(rest.length ? [{ name: "More writing", posts: rest }] : [])].filter((g) => g.posts.length);
 };
+
+// Pinned "Start here" card at the top of /blog. Review monthly. The post is shown there instead of in its theme section.
+export const FEATURED_SLUG = "ai-spend-flattened-usage-hasnt";
+export const featuredPost = (all: PostMeta[] = posts) => all.find((p) => p.slug === FEATURED_SLUG);
+
+export const postUrl = (slug: string) => `${SITE}/blog/${slug}/`;
+
+/** Plain share links (no third-party scripts): LinkedIn's share-offsite URL and X's intent URL. */
+export const shareLinks = (post: Pick<PostMeta, "slug" | "title">) => {
+  const url = encodeURIComponent(postUrl(post.slug));
+  return {
+    url: postUrl(post.slug),
+    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${url}`,
+    x: `https://x.com/intent/post?url=${url}&text=${encodeURIComponent(post.title)}`,
+  };
+};
+
+/**
+ * Splits a post's HTML after the top-level paragraph nearest the middle, for the mid-post subscribe line.
+ * Returns null when the post is too short to need one (fewer than 6 paragraphs).
+ */
+export const splitAtMiddle = (html: string): [string, string] | null => {
+  // Only paragraphs at the top level, not inside a quote, list or table.
+  const depthAt = (i: number) => {
+    const head = html.slice(0, i);
+    return (head.match(/<(blockquote|ul|ol|table)[\s>]/g) ?? []).length - (head.match(/<\/(blockquote|ul|ol|table)>/g) ?? []).length;
+  };
+  const ends = [...html.matchAll(/<\/p>\n/g)].map((m) => m.index! + m[0].length).filter((e) => depthAt(e) === 0);
+  if (ends.length < 6) return null;
+  const half = html.length / 2;
+  const at = ends.reduce((best, e) => (Math.abs(e - half) < Math.abs(best - half) ? e : best));
+  if (at >= html.length) return null;
+  return [html.slice(0, at), html.slice(at)];
+};

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { THEMES, getPost, metaDescription, parseFrontmatter, parsePost, posts, postsByTheme, type PostMeta } from "./blog";
+import { FEATURED_SLUG, THEMES, featuredPost, getPost, shareLinks, splitAtMiddle, metaDescription, parseFrontmatter, parsePost, posts, postsByTheme, type PostMeta } from "./blog";
 
 describe("blog", () => {
   it("keeps search descriptions within 160 characters", () => {
@@ -58,5 +58,30 @@ describe("blog themes", () => {
   });
   it("every post shows exactly once", () => {
     expect(postsByTheme().flatMap((g) => g.posts.map((p) => p.slug)).sort()).toEqual(posts.map((p) => p.slug).sort());
+  });
+});
+
+describe("blog featured, share and mid-post split", () => {
+  it("the featured slug is a real post", () => {
+    expect(getPost(FEATURED_SLUG)).toBeTruthy();
+    expect(featuredPost()?.slug).toBe(FEATURED_SLUG);
+  });
+  it("builds plain LinkedIn and X share links to the canonical URL", () => {
+    const l = shareLinks({ slug: "a-post", title: "Spend & usage?" });
+    expect(l.url).toBe("https://conorbliss.com/blog/a-post/");
+    expect(l.linkedin).toBe("https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fconorbliss.com%2Fblog%2Fa-post%2F");
+    expect(l.x).toBe("https://x.com/intent/post?url=https%3A%2F%2Fconorbliss.com%2Fblog%2Fa-post%2F&text=Spend%20%26%20usage%3F");
+  });
+  it("splits after a top-level paragraph near the middle, never inside a quote", () => {
+    expect(splitAtMiddle("<p>a</p>\n<p>b</p>\n")).toBeNull();
+    const html = "<p>one</p>\n<p>two</p>\n<blockquote>\n<p>q1</p>\n<p>q2</p>\n</blockquote>\n<p>three</p>\n<p>four</p>\n<p>five</p>\n<p>six</p>\n";
+    const [a, b] = splitAtMiddle(html)!;
+    expect(a + b).toBe(html);
+    expect((a.match(/<blockquote/g) ?? []).length).toBe((a.match(/<\/blockquote>/g) ?? []).length);
+    expect(a.endsWith("</p>\n")).toBe(true);
+    for (const p of posts) {
+      const parts = splitAtMiddle(p.html);
+      if (parts) expect(parts.join("")).toBe(p.html);
+    }
   });
 });

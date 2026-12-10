@@ -4,7 +4,10 @@ import { Link } from "react-router-dom";
 import Navbar from "@/components/portfolio/Navbar";
 import Footer from "@/components/portfolio/Footer";
 import { trackPageview } from "@/lib/analytics";
-import { formatDate, postsByTheme } from "@/lib/blog";
+import { Star } from "lucide-react";
+
+import { SubscribeLine } from "@/components/blog/BlogBits";
+import { FEATURED_SLUG, featuredPost, formatDate, posts, postsByTheme } from "@/lib/blog";
 
 export const BLOG_TITLE = "Writing | Conor Bliss";
 export const BLOG_DESC = "Essays on getting AI into production and making it pay: operating models, measurement and governance.";
@@ -14,6 +17,10 @@ const Blog = () => {
     document.title = BLOG_TITLE;
     trackPageview();
   }, []);
+
+  const featured = featuredPost();
+  // The featured post sits in the "Start here" card instead of its theme section, so every post shows once.
+  const groups = postsByTheme(posts.filter((p) => p.slug !== FEATURED_SLUG));
 
   return (
     <div className="min-h-screen">
@@ -32,8 +39,35 @@ const Blog = () => {
           </p>
         </header>
 
+        {featured && (
+          <section aria-labelledby="start-here" className="mb-8">
+            <Link
+              to={`/blog/${featured.slug}/`}
+              className="group grid overflow-hidden rounded-lg border border-border bg-background shadow-sm transition-all hover:border-primary/50 hover:shadow-lg hover:shadow-primary/5 md:grid-cols-2"
+            >
+              {featured.cover && (
+                <div className="aspect-[16/10] overflow-hidden border-b border-border bg-white md:border-b-0 md:border-r">
+                  <img src={featured.cover} alt="" className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]" />
+                </div>
+              )}
+              <div className="flex flex-col justify-center p-6 md:p-8">
+                <h2 id="start-here" className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
+                  <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" /> Start here
+                </h2>
+                <h3 className="mt-3 font-display text-2xl font-semibold leading-snug transition-colors group-hover:text-primary md:text-3xl">{featured.title}</h3>
+                <p className="mt-3 leading-relaxed text-muted-foreground line-clamp-4">{featured.description}</p>
+                <p className="mt-4 text-xs text-muted-foreground">
+                  <time dateTime={featured.date}>{formatDate(featured.date)}</time> · {featured.minutes} min read
+                </p>
+              </div>
+            </Link>
+          </section>
+        )}
+
+        <SubscribeLine className="mb-14" where="blog-index" text="Get new essays by email when they come out." />
+
         <div className="space-y-14">
-          {postsByTheme().map((group) => (
+          {groups.map((group) => (
             <section key={group.name} aria-labelledby={`theme-${group.name.toLowerCase().replace(/[^a-z]+/g, "-")}`}>
               <h2 id={`theme-${group.name.toLowerCase().replace(/[^a-z]+/g, "-")}`} className="mb-6 font-display text-2xl font-semibold">
                 {group.name}

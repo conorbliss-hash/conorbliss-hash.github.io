@@ -5,7 +5,8 @@ import { ArrowLeft } from "lucide-react";
 import Navbar from "@/components/portfolio/Navbar";
 import Footer from "@/components/portfolio/Footer";
 import { trackEvent, trackPageview } from "@/lib/analytics";
-import { formatDate, getPost, NEWSLETTER_URL } from "@/lib/blog";
+import { formatDate, getPost, NEWSLETTER_URL, splitAtMiddle } from "@/lib/blog";
+import { ShareRow, SubscribeLine } from "@/components/blog/BlogBits";
 import NotFound from "./NotFound";
 
 export const BlogPostView = ({ slug }: { slug: string }) => {
@@ -18,6 +19,7 @@ export const BlogPostView = ({ slug }: { slug: string }) => {
   }, [post]);
 
   if (!post) return <NotFound />;
+  const halves = splitAtMiddle(post.html);
 
   return (
     <div className="min-h-screen">
@@ -33,12 +35,23 @@ export const BlogPostView = ({ slug }: { slug: string }) => {
             <p className="mt-4 text-sm text-muted-foreground">
               Conor Bliss · <time dateTime={post.date}>{formatDate(post.date)}</time> · {post.minutes} min read
             </p>
+            <ShareRow slug={post.slug} title={post.title} className="mt-4" />
           </header>
 
-          <div className="blog-prose mt-6" dangerouslySetInnerHTML={{ __html: post.html }} />
+          {halves ? (
+            <>
+              <div className="blog-prose mt-6" dangerouslySetInnerHTML={{ __html: halves[0] }} />
+              <SubscribeLine className="my-8" where={`mid-post:${post.slug}`} text="Finding this useful? New essays go out by email on Substack." />
+              <div className="blog-prose" dangerouslySetInnerHTML={{ __html: halves[1] }} />
+            </>
+          ) : (
+            <div className="blog-prose mt-6" dangerouslySetInnerHTML={{ __html: post.html }} />
+          )}
+
+          <ShareRow slug={post.slug} title={post.title} className="mt-10 border-t border-border pt-6" />
 
           {NEWSLETTER_URL && (
-            <aside className="mt-12 rounded-lg border border-border bg-card/60 p-6">
+            <aside className="mt-8 rounded-lg border border-border bg-card/60 p-6">
               <p className="font-display text-lg font-semibold">Get the next one by email</p>
               <p className="mt-1 text-sm text-muted-foreground">New essays go out on Substack.</p>
               <a
