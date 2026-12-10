@@ -12,7 +12,7 @@ medium: https://medium.com/@conor.bliss.henaghan/iso-42001-audits-your-process-i
 
 Most of what’s written about ISO 42001 is written by consultants who sell ISO 42001 compliance services. That’s not a criticism, though it means the published material often describes the framework and omits the details needed to implement it correctly.
 
-This post is different, I’ve been through an audit from the inside: built the system, wrote the documentation, talked through it with the auditors. Here’s what it actually required, what surprised us, and where the standard’s limits are.
+This post is different, I’ve been through an audit from the inside: built the system, wrote the documentation, talked through it with the auditors. Here’s what it actually required, what surprised me, and where the standard’s limits are.
 
 ## What most people get wrong before the audit starts
 
@@ -26,11 +26,11 @@ If you go in expecting to be tested on what your AI does, you’ll overprepare t
 
 The most common mistake in ISO 42001 preparation is producing documents reactively. The auditor asks for a risk assessment, so you write one. They ask for a model card, so you write one. Each document is produced in isolation. The result is a governance package that doesn’t hold together: the risk assessment references controls that aren’t in the technical documentation, the model card describes a system that doesn’t match the scope statement.
 
-We took a different approach. Before the audit, we built a five-step governance architecture where each document was a forcing function for the next.
+I took a different approach. Before the audit, I built a five-step governance architecture where each document was a forcing function for the next.
 
 **Step one: Product Requirements Document.** You cannot assess the risk of a system you haven’t defined. The PRD forces you to commit to what the system actually does, not what you intend it to do or what it might do in the future. This sounds obvious. In practice, most AI risk assessments assess a vague description of intent.
 
-**Step two: AI Risk Tier classification.** Before writing the full risk assessment, we scored the system against a tiering framework (low, medium, high, critical) based on factors like data sensitivity, impact on individuals, and infrastructure criticality. The tier determines what controls are required. Doing this before the full assessment keeps the scope honest. Without it, risk assessments expand to fill the space available.
+**Step two: AI Risk Tier classification.** Before writing the full risk assessment, I scored the system against a tiering framework (low, medium, high, critical) based on factors like data sensitivity, impact on individuals, and infrastructure criticality. The tier determines what controls are required. Doing this before the full assessment keeps the scope honest. Without it, risk assessments expand to fill the space available.
 
 **Step three: ISO Risk Assessment.** Because steps one and two already existed, the risk assessment was filling in a defined scope, not discovering it. The difference in output quality is significant. A risk assessment written against a clear PRD and a tier decision is precise. One written from scratch against a vague brief is usually both too long and too thin.
 
@@ -44,7 +44,7 @@ The sequence is the architecture. Each step constrains the next. The PRD constra
 
 Auditors don’t read every document thoroughly. They sample. The question is what guides their sampling.
 
-The answer, in our case, was the AI Asset Registry: a single document that connected everything else. Not a spreadsheet someone fills in before the audit and forgets. A live record that tells auditors, at a glance, what the system is, what tier it’s rated, what controls that tier requires, which are complete, which are open, who owns them, and when recertification is due.
+The answer, in the audit I went through, was the AI Asset Registry: a single document that connected everything else. Not a spreadsheet someone fills in before the audit and forgets. A live record that tells auditors, at a glance, what the system is, what tier it’s rated, what controls that tier requires, which are complete, which are open, who owns them, and when recertification is due.
 
 Critically, every entry in the registry carries two named owners: a business owner accountable for outcomes and a technical owner accountable for implementation. This applies across every separate AI initiative in the organisation, not just the one under audit. Auditors want to see that ownership is assigned before something goes wrong, not assigned in response to a finding. A registry where every initiative has a named business owner and a named technical owner signals that accountability is structural, not reactive.
 
@@ -54,13 +54,13 @@ The registry is also where open items live. This matters because a common miscon
 
 ## What the audit actually examined
 
-Three things surprised us about what auditors focused on versus what we expected.
+Three things surprised me about what auditors focused on versus what I expected.
 
-**Process evidence beats control sophistication.** We spent significant time on the technical architecture of our controls: layered detection, structured outputs, confidence scoring. Auditors spent less time on this than we expected. What they examined closely was whether we could demonstrate consistent application. A simple control with a clear audit trail carries more weight than a sophisticated control you can only describe verbally.
+**Process evidence beats control sophistication.** I spent significant time on the technical architecture of the controls: layered detection, structured outputs, confidence scoring. Auditors spent less time on this than I expected. What they examined closely was whether the controls were applied consistently. A simple control with a clear audit trail carries more weight than a sophisticated control you can only describe verbally.
 
 **Human-in-the-loop requires proof, not assertion.** Almost every AI system claims human oversight. Auditors know this. What they look for is the mechanism: specifically, what prevents a human from rubber-stamping AI suggestions without genuine review. If your audit logs can’t distinguish between a user who reviewed a suggestion carefully and one who clicked confirm in two seconds, your human-in-the-loop claim is an assertion. You need monitoring that can detect the difference, and you need to be able to show it.
 
-**The scope statement is load-bearing.** What’s out of scope matters as much as what’s in scope. Auditors will test the boundary. If your scope statement is vague, anything adjacent to your system becomes fair game. If it’s precise, naming specifically what’s excluded and why, the audit stays contained. We spent more time on the scope statement than on any other single section of the risk assessment.
+**The scope statement is load-bearing.** What’s out of scope matters as much as what’s in scope. Auditors will test the boundary. If your scope statement is vague, anything adjacent to your system becomes fair game. If it’s precise, naming specifically what’s excluded and why, the audit stays contained. I spent more time on the scope statement than on any other single section of the risk assessment.
 
 ## What ISO 42001 doesn’t reach
 
@@ -68,7 +68,7 @@ This is the part that’s harder to find written down.
 
 The framework doesn’t audit outcome quality. A system that produces incorrect outputs 15% of the time can pass ISO 42001 if the process for detecting and correcting those errors is documented. The standard governs the management of accuracy, not accuracy itself. For most governance purposes, this is appropriate. ISO 42001 is not an engineering standard. But if you’re buying AI compliance infrastructure, or advising clients on AI risk, you need to hold both frames simultaneously. A management system certification tells you a company governs its AI. It doesn’t tell you the AI works.
 
-The framework also doesn’t solve the rubber-stamping problem structurally. It requires human oversight. It doesn’t specify what genuine oversight looks like or how to measure it. That’s left to the implementing organisation, and most organisations don’t measure it at all. We built monitoring specifically for this. It’s not in the standard.
+The framework also doesn’t solve the rubber-stamping problem structurally. It requires human oversight. It doesn’t specify what genuine oversight looks like or how to measure it. That’s left to the implementing organisation, and most organisations don’t measure it at all. I built monitoring specifically for this. It’s not in the standard.
 
 Finally, the audit is a point-in-time assessment. A model that passes in Q1 may behave differently in Q3 due to upstream model updates from the API provider. ISO 42001 requires a monitoring process. It doesn’t specify how sensitive that process needs to be. A monthly accuracy review might satisfy the auditor and miss meaningful drift. You need to know what level of monitoring your risk profile actually requires, not just what the standard requires.
 

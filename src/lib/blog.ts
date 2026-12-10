@@ -16,7 +16,7 @@ export type Post = PostMeta & { html: string };
 
 export const SITE = "https://conorbliss.com";
 // Newsletter signup URL (e.g. Substack). The signup box on posts is hidden while this is empty.
-export const NEWSLETTER_URL = "";
+export const NEWSLETTER_URL = "https://conorbliss.substack.com";
 
 const escapeAttr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
