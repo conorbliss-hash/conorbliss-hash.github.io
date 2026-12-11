@@ -6,8 +6,10 @@ const navLinks = [
   { href: "/#projects", label: "Work" },
   { href: "/#about", label: "About" },
   { href: "/blog/", label: "Writing" },
-  { href: "/intelligence-on-tap/", label: "AI Rules Map" },
 ];
+
+// The one thing the site asks visitors to do; shown as a button, not a plain link.
+const CHECK = { href: "/intelligence-on-tap/", label: "AI review check" };
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -54,10 +56,10 @@ const Navbar = () => {
               </a>
             ))}
             <a
-              href="mailto:conor.bliss.henaghan@gmail.com"
-              className="text-muted-foreground hover:text-foreground transition-colors text-sm font-medium"
+              href={CHECK.href}
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
             >
-              Contact
+              {CHECK.label}
             </a>
           </div>
 
@@ -94,11 +96,11 @@ const Navbar = () => {
               </a>
             ))}
             <a
-              href="mailto:conor.bliss.henaghan@gmail.com"
+              href={CHECK.href}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block text-muted-foreground hover:text-foreground transition-colors"
+              className="inline-block rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground"
             >
-              Contact
+              {CHECK.label}
             </a>
           </div>
         </motion.div>

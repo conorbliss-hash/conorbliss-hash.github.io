@@ -322,7 +322,7 @@ const IntelligenceOnTap = () => {
 
   useEffect(() => {
     trackPageview();
-    document.title = "Your customers are asking how you use AI. Can your website answer? | Intelligence on Tap";
+    document.title = "Your customers are asking how you use AI. Can your website answer? | Customer AI review check";
   }, []);
 
   const results = useMemo(() => buildMap(profile), [profile]);
@@ -366,7 +366,7 @@ const IntelligenceOnTap = () => {
         {/* One question, one box. The rules map is the detail under the answer, not a second tool. */}
         <div className="mx-auto max-w-3xl">
           <p className="mb-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-primary">
-            <Sparkles className="h-3.5 w-3.5" /> For B2B software firms whose customers ask about AI
+            <Sparkles className="h-3.5 w-3.5" /> Customer AI review check · for B2B software firms
           </p>
           <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight [text-wrap:balance] md:text-5xl">
             {scanWho === "supplier"

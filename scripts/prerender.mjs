@@ -32,7 +32,7 @@ const toolHtml = renderTool();
 if (!toolHtml.includes("<h1")) {
   throw new Error("prerender: Intelligence on Tap rendered without an <h1>");
 }
-const toolTitle = "Your customers are asking how you use AI. Can your website answer? Intelligence on Tap";
+const toolTitle = "Your customers are asking how you use AI. Can your website answer? | Customer AI review check";
 const toolDesc =
   "Free: draft answers to the 20 AI questions your customers' security and procurement reviewers ask, written from your own website, ready to paste into your next questionnaire.";
 const toolPage = template

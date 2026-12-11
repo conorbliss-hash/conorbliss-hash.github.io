@@ -120,7 +120,7 @@ const csvCell = (s: string) => `"${s.replace(/"/g, '""')}"`;
 export function packCsv(p: Pack, site: string): string {
   const head = ["#", "Question", "Status", "Draft answer", "Evidence a reviewer will ask for", "Source pages"];
   const rows = p.items.map((i) => [String(i.n), i.question, STATUS_LABEL[i.status], i.draft, i.needs, i.evidence.map((e) => e.url).join(" ")]);
-  const note = [`AI Answer Pack for ${site}. Drafted from public pages by Intelligence on Tap (conorbliss.com/intelligence-on-tap). Check every answer before you send it. General information, not legal advice.`];
+  const note = [`AI Answer Pack for ${site}. Drafted from public pages by the Customer AI review check (conorbliss.com/intelligence-on-tap). Check every answer before you send it. General information, not legal advice.`];
   // BOM so Excel reads the quotes' accents correctly.
   return "﻿" + [note, head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }

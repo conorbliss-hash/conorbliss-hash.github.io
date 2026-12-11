@@ -4,8 +4,7 @@ import ProjectsSection from "@/components/portfolio/ProjectsSection";
 import AboutSection from "@/components/portfolio/AboutSection";
 import WritingSection from "@/components/portfolio/WritingSection";
 import OpenSourceSection from "@/components/portfolio/OpenSourceSection";
-// ToolSection (Intelligence on Tap card) is kept out of the page while the tool is in private beta.
-import ContactSection from "@/components/portfolio/ContactSection";
+import ToolSection from "@/components/portfolio/ToolSection";
 import Footer from "@/components/portfolio/Footer";
 import Aurora from "@/components/portfolio/Aurora";
 import { useEffect } from "react";
@@ -26,7 +25,7 @@ const Index = () => {
         <OpenSourceSection />
         <AboutSection />
         <WritingSection />
-        <ContactSection />
+        <ToolSection />
       </main>
       <Footer />
     </div>
