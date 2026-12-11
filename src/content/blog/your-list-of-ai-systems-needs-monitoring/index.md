@@ -85,7 +85,7 @@ A register that waits to be updated will always be behind. One that checks the s
 
 ### About the author
 
-*I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on LinkedIn to compare notes.*
+*I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on [LinkedIn](https://www.linkedin.com/in/conor-bliss/) to compare notes.*
 
 ### About the sources
 

@@ -69,7 +69,7 @@ Better models will make each step more reliable, but your customer will still as
 
 ### About the author
 
-*I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on LinkedIn to compare notes.*
+*I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on [LinkedIn](https://www.linkedin.com/in/conor-bliss/) to compare notes.*
 
 ### About the data
 

@@ -1,25 +1,25 @@
 ---
 title: "Your managers can now build their own software"
-standfirst: "A manager with no engineering background can now build a working tool around their own job in about a week, using an AI coding agent. That is a cheap way to get more done without hiring. It is also a new route for customer data into AI services nobody approved. The answer is to say yes, with five rules."
+standfirst: "A manager with no engineering background can now build a working tool around their own job in days, using an AI coding agent. That is a cheap way to get more done without hiring. It is also a new route for customer data into AI services nobody approved. The answer is to say yes, with five rules."
 date: 2026-11-24
 slug: managers-can-build-their-own-software
 cover: cover_site.jpg
 theme: "Getting AI to work"
 medium: https://medium.com/@conor.bliss.henaghan/your-managers-can-now-build-their-own-software-fc2141c89cfc
 ---
-![Customers will ask about every AI service your managers pick. Diagram: five managers’ tools each send data to an AI service, one approved and four never assessed, all leading to one customer question, “Which AI providers process our data?”, which 6 of 8 public frameworks ask.](img01.jpeg)
+![Customers will ask about every AI service your managers pick. Diagram: five managers’ tools each send data to an AI service, one approved and four never assessed, all leading to one customer question, “Which AI providers process our data?”, which 6 of 8 public frameworks ask.](img01.png)
 
 Most executives file AI coding agents under engineering productivity: developers write code faster, and the gains show up in the product roadmap. That is true, and it is the smaller story. The same agents now build software for people who have never written any.
 
 Some of your managers have probably built one already. This post covers what such a tool does, why it is worth having, where it puts your firm at risk, and the five rules that let you say yes.
 
-### A week, not a project
+### Days, not a project
 
 Picture the kind of tool a manager can now build. Each morning, before they open their inbox, it has read the meeting notes, emails and calendar entries from the day before. Every promise, request and deadline becomes one item, linked back to where it came from, ranked with a one-line reason and given a short plan. The manager picks what to start. An AI agent, software that carries out the steps on its own, then does the legwork and leaves every message as a draft for them to send.
 
-A year ago that would have been an IT project with a budget and a queue. Now it takes about a week of evenings with a coding agent, an AI tool that writes software from plain-language instructions. The AI itself is the easy part. The hard part is getting the work into it: connecting the meeting notes, the mail and the calendar so that each promise turns up once, and only once.
+A year ago that would have been an IT project with a budget and a queue. Now a manager can build one in days with a coding agent, an AI tool that writes software from plain-language instructions. The AI itself is the easy part. The hard part is getting the work into it: connecting the meeting notes, the mail and the calendar so that each promise turns up once, and only once.
 
-![Getting your work into the tool is the hard part, not the AI. Flow chart: meetings, mail and calendar reach your tool read-only; it checks each source was reached and shows what was skipped; it keeps one ranked list with a plan per item; you pick what to start; an agent does the legwork and only drafts; you check and send it yourself.](img02.jpeg)
+![Getting your work into the tool is the hard part, not the AI. Flow chart: meetings, mail and calendar reach your tool read-only; it checks each source was reached and shows what was skipped; it keeps one ranked list with a plan per item; you pick what to start; an agent does the legwork and only drafts; you check and send it yourself.](img02.png)
 
 ### The upside is more work done without more people
 
@@ -27,7 +27,7 @@ Most coordination failures aren’t failures of effort. They are promises made i
 
 That matters to firms trying to grow without hiring. The gain doesn’t come from a central AI programme; it comes from the people closest to the work fixing their own bottlenecks. Research points the same way. One test was built from a payments company’s real procedures. The same AI completed about four in ten tasks when it had to ask for the facts as it went. Given all the facts up front, it completed seven in ten. What the AI knows about the work matters as much as how clever it is. So a tool built by the person who knows the work can beat a bigger one that doesn’t.
 
-![The same AI completes far more tasks with all the facts up front. Dot chart of tasks passed out of 10 by one AI model in BizAgentBench: 43% with only the task, 50% with the right documents added, 70% with all the facts of the request up front.](img03.jpeg)
+![The same AI completes far more tasks with all the facts up front. Dot chart of tasks passed out of 10 by one AI model in BizAgentBench: 43% with only the task, 50% with the right documents added, 70% with all the facts of the request up front.](img03.png)
 
 ### The exposure is customer data you can’t account for
 
@@ -61,11 +61,11 @@ Ask anyone who wants to build one to start small. Trace last week’s promises a
 
 ### Close
 
-Software used to be something a firm bought or asked IT to build. It is now something any capable manager can make in a week, and most firms will find out how many such tools they have when a customer asks. The firms that get ahead of it will set five simple rules now and collect the gains in more work done without more people. When the AI questionnaire arrives, they will answer with a list rather than a guess.
+Software used to be something a firm bought or asked IT to build. It is now something any capable manager can make in days, and most firms will find out how many such tools they have when a customer asks. The firms that get ahead of it will set five simple rules now and collect the gains in more work done without more people. When the AI questionnaire arrives, they will answer with a list rather than a guess.
 
 ### About the author
 
-*I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on LinkedIn to compare notes.*
+*I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on [LinkedIn](https://www.linkedin.com/in/conor-bliss/) to compare notes.*
 
 ### About the data
 

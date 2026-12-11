@@ -7,7 +7,7 @@ cover: cover_site.jpg
 theme: "Where AI pays"
 medium: https://medium.com/@conor.bliss.henaghan/ai-speeds-up-the-work-not-the-results-de962ad7572b
 ---
-![AI raised activity far more than finished work. Funnel chart: after teams adopted AI coding agents, commits going in rose 240% while releases coming out rose 30%, so the extra work piles up in the middle.](img01.jpeg)
+![AI raised activity far more than finished work. Funnel chart: after teams adopted AI coding agents, commits going in rose 240% while releases coming out rose 30%, so the extra work piles up in the middle.](img01.png)
 
 Every team using AI can point to more output, from drafts and slide decks to reports and analyses. The dashboards that track AI use are climbing too, and it is natural to read that as the payoff arriving.
 
@@ -33,7 +33,7 @@ Most managers meet this in documents rather than code. Think of a team that used
 
 Don’t ban exploration; size it before anyone starts producing. Name the result you want, then answer two questions.
 
-![Decide how wide to explore before the work starts. Flow chart: name the result you want, then ask two questions. If a better answer is not worth a lot, make one version and move on. If it is and you can compare options cheaply, try many and keep the best one. If you can’t compare cheaply, build in steps and check each one.](img03.jpeg)
+![Decide how wide to explore before the work starts. Flow chart: name the result you want, then ask two questions. If a better answer is not worth a lot, make one version and move on. If it is and you can compare options cheaply, try many and keep the best one. If you can’t compare cheaply, build in steps and check each one.](img03.png)
 
 **Is a better answer worth a lot?** If not, **make one version and move on.** A weekly status update has one acceptable form, so extra versions only add reading.
 
@@ -63,7 +63,7 @@ AI will keep raising the pace of work, and that is the easy part. Whether the ex
 
 ### About the author
 
-*I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on LinkedIn to compare notes.*
+*I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on [LinkedIn](https://www.linkedin.com/in/conor-bliss/) to compare notes.*
 
 ### About the data
 

@@ -21,7 +21,7 @@ Business spending on AI has stopped rising for the first time in three years. Ra
 
 ![AI’s share of business spend has stopped rising. Line chart of AI as a share of all non-payroll spend, US businesses on Ramp: from 0.8% in mid-2023 to a 6.0% peak in July 2026, then 5.4% in October.](img02.jpeg)
 
-The metered part of the bill tells the same story. After growing by more than 40% in July, what firms pay for tokens barely moved through August and September, and Ramp’s own economist called it a crack in the AI thesis. Read on its own, it looks like the moment companies started to pull back.
+The metered part of the bill tells the same story. After growing by more than 40% in July, what firms pay for tokens barely moved through August and September, and Ramp’s own economist wrote of cracks in the AI thesis. Read on its own, it looks like the moment companies started to pull back.
 
 ### More use, for less money
 
@@ -69,7 +69,9 @@ The flattening is real, but it’s a story about price, not appetite. The firms 
 
 ### About the author
 
-*I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on LinkedIn to compare notes.*
+*I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on [https://www.linkedin.com/in/conor-bliss/](https://www.linkedin.com/in/conor-bliss/)*
+
+*to compare notes.*
 
 ### About the data
 

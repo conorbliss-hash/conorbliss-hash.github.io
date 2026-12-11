@@ -7,7 +7,7 @@ cover: cover_site.jpg
 theme: "Where AI pays"
 medium: https://medium.com/@conor.bliss.henaghan/hours-saved-by-ai-arent-a-result-2d5371d08247
 ---
-![Four panels of dots, one dot per 1% of AI uses: 55 more output, 19 costs cut (orange), 7 kept by staff, 19 nothing yet.](img01.jpeg)
+![Four panels of dots, one dot per 1% of AI uses: 55 more output, 19 costs cut (orange), 7 kept by staff, 19 nothing yet.](img01.png)
 
 Has anyone told you how many hours AI saved, and multiplied them by an hourly rate?
 
@@ -43,7 +43,7 @@ Incentives push the same way. In many firms a bigger team feels more senior and 
 
 Name one result, such as a solved support ticket. Add up what it costs, AI spend plus people’s time, and divide by the results a person or a test has confirmed. Then write out the steps and choose, for each one, whether AI does it, AI drafts and a person checks, or a person decides. Measure again. If people's time per result has fallen, and extra volume hasn't used it up, you have time to use, and someone has to say what it's for.
 
-![Three-stage flow. 1, name the result: cost per solved ticket. 2, place each of six steps under AI, AI and person, or person, with a reason. 3, measure again: if the cost is not down, fix the costliest step; if it is, choose fewer hires, more output or new product.](img02.jpeg)
+![Three-stage flow. 1, name the result: cost per solved ticket. 2, place each of six steps under AI, AI and person, or person, with a reason. 3, measure again: if the cost is not down, fix the costliest step; if it is, choose fewer hires, more output or new product.](img02.png)
 
 ### Freed time can become fewer hires, more output or new products, and the plan should say which
 
@@ -61,7 +61,7 @@ Until the plan names that choice, an hours-saved figure is only a count of hour
 
 ### About the author
 
-*I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on LinkedIn to compare notes.*
+*I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on [LinkedIn](https://www.linkedin.com/in/conor-bliss/) to compare notes.*
 
 ### About the data
 
