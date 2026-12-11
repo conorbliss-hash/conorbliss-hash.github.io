@@ -95,6 +95,13 @@ export const trackEvent = (
   void record(eventName, props);
 };
 
+/** Where a visit came from: ?ref=… (our own links) or utm_source=…, so outreach and posts can be counted. */
+export const visitSource = (search: string): Record<string, string> | undefined => {
+  const q = new URLSearchParams(search);
+  const ref = q.get("ref") ?? q.get("utm_source");
+  return ref ? { ref: ref.slice(0, 64) } : undefined;
+};
+
 export const trackPageview = () => {
-  void record("pageview");
+  void record("pageview", typeof window === "undefined" ? undefined : visitSource(window.location.search));
 };
