@@ -10,7 +10,7 @@ import { SubscribeLine } from "@/components/blog/BlogBits";
 import { FEATURED_SLUG, featuredPost, formatDate, posts, postsByTheme } from "@/lib/blog";
 
 export const BLOG_TITLE = "Writing | Conor Bliss";
-export const BLOG_DESC = "Essays on getting AI into production and making it pay: operating models, measurement and governance.";
+export const BLOG_DESC = "Notes from my work getting AI into production and making it pay: operating models, measurement and governance.";
 
 const Blog = () => {
   useEffect(() => {
@@ -29,7 +29,7 @@ const Blog = () => {
         <header className="mb-10 max-w-2xl">
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-primary">Writing</p>
           <h1 className="font-display text-[32px] font-semibold leading-tight md:text-5xl">
-            <span className="text-gradient">Essays on AI at work</span>
+            <span className="text-gradient">Writing about my work with AI</span>
           </h1>
           <p className="mt-4 text-muted-foreground">{BLOG_DESC}</p>
           <p className="mt-2 text-sm">
@@ -64,7 +64,7 @@ const Blog = () => {
           </section>
         )}
 
-        <SubscribeLine className="mb-14" where="blog-index" text="Get new essays by email when they come out." />
+        <SubscribeLine className="mb-14" where="blog-index" text="Get new posts by email when they come out." />
 
         <div className="space-y-14">
           {groups.map((group) => (

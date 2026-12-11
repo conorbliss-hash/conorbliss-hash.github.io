@@ -41,7 +41,7 @@ export const BlogPostView = ({ slug }: { slug: string }) => {
           {halves ? (
             <>
               <div className="blog-prose mt-6" dangerouslySetInnerHTML={{ __html: halves[0] }} />
-              <SubscribeLine className="my-8" where={`mid-post:${post.slug}`} text="Finding this useful? New essays go out by email on Substack." />
+              <SubscribeLine className="my-8" where={`mid-post:${post.slug}`} text="Finding this useful? New posts go out by email on Substack." />
               <div className="blog-prose" dangerouslySetInnerHTML={{ __html: halves[1] }} />
             </>
           ) : (
@@ -53,7 +53,7 @@ export const BlogPostView = ({ slug }: { slug: string }) => {
           {NEWSLETTER_URL && (
             <aside className="mt-8 rounded-lg border border-border bg-card/60 p-6">
               <p className="font-display text-lg font-semibold">Get the next one by email</p>
-              <p className="mt-1 text-sm text-muted-foreground">New essays go out on Substack.</p>
+              <p className="mt-1 text-sm text-muted-foreground">New posts go out on Substack.</p>
               <a
                 href={NEWSLETTER_URL}
                 target="_blank"
