@@ -4,9 +4,9 @@ import { AlertTriangle, ExternalLink, Loader2, Search } from "lucide-react";
 import { AnswerPack } from "@/components/iot/AnswerPack";
 import { FollowUp } from "@/components/iot/FollowUp";
 import { SupplierView } from "@/components/iot/SupplierView";
-import type { Evidence, Readiness } from "@/lib/answerPack";
+import type { Evidence, Readiness, TrustCentre } from "@/lib/answerPack";
 import { trackEvent } from "@/lib/analytics";
-import { disagreements, isAIGap, mapProfile, noAIFound, scanErrorMessage } from "@/lib/scanAI";
+import { disagreements, financeSignals, followUpActions, isAIGap, mapProfile, noAIFound, scanErrorMessage } from "@/lib/scanAI";
 import type { Profile } from "@/lib/rulemap";
 
 // Talks to the scan-site edge function in the private intelligence-on-tap-scanner repo.
@@ -25,7 +25,9 @@ export type ScanResult = {
   prefill: { profile: Profile; confidence: Record<keyof Profile, Confidence> };
   gaps: Gap[];
   readiness?: Readiness;
-  claims?: { company_name?: string };
+  claims?: { company_name?: string; financial_licence?: unknown[] };
+  /** The firm's trust centre, if the scanner found one. Older cached results don't have it. */
+  trustCentre?: TrustCentre;
   cached?: boolean;
 };
 
@@ -338,6 +340,7 @@ export const SiteScan = ({
                 disagree={clashes.length}
                 origin={result.origin}
                 company={result.claims?.company_name}
+                trustCentre={result.trustCentre}
               />
               {others.length > 0 && (
                 <details className="group">
@@ -351,7 +354,13 @@ export const SiteScan = ({
                   </div>
                 </details>
               )}
-              <FollowUp domain={result.origin} flags={flagged} only={["questionnaire", "watch"]} heading="Next, if you want it (also free)" />
+              <FollowUp
+                domain={result.origin}
+                flags={flagged}
+                only={followUpActions(result)}
+                finance={financeSignals(result)}
+                heading="Next, if you want it (also free)"
+              />
             </>
           ) : (
             <>
@@ -371,7 +380,7 @@ export const SiteScan = ({
                   <GapCard key={g.id} g={g} />
                 ))}
               </div>
-              <FollowUp domain={result.origin} flags={flagged} />
+              <FollowUp domain={result.origin} flags={flagged} finance={financeSignals(result)} />
             </>
           )}
           <details className="text-xs text-muted-foreground">

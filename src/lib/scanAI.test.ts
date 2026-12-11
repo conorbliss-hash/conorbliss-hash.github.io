@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { BLANK_PROFILE, type Profile } from "./rulemap";
-import { disagreements, isAIGap, mapProfile, noAIFound, scanErrorMessage } from "./scanAI";
+import { disagreements, financeSignals, followUpActions, isAIGap, mapProfile, noAIFound, scanErrorMessage } from "./scanAI";
 
 const scan = (over: Partial<Profile>, aiUse: "found" | "inferred" | "unknown" = "unknown") => {
   const prefill = { profile: { ...BLANK_PROFILE, ...over }, confidence: { aiUse } as Record<string, "found" | "inferred" | "unknown"> };
@@ -85,5 +85,30 @@ describe("scanErrorMessage", () => {
   it("never passes on the scanner's raw text", () => {
     for (const code of [400, 422, 429, 500, 503]) expect(scanErrorMessage(code)).not.toMatch(/error sending request|fatal alert/i);
     expect(scanErrorMessage(422)).toMatch(/couldn't open that site/);
+  });
+});
+
+describe("followUpActions", () => {
+  it("offers the fixes only when there's a clash or a high-severity finding", () => {
+    expect(followUpActions({ gaps: [{ id: "ai-no-statement", severity: "medium" }] })).toEqual(["questionnaire", "watch"]);
+    expect(followUpActions({ gaps: [] })).toEqual(["questionnaire", "watch"]);
+    expect(followUpActions({ gaps: [{ id: "inconsistency:0:data-location", severity: "medium" }] })).toEqual(["questionnaire", "fix", "watch"]);
+    expect(followUpActions({ gaps: [{ id: "broad-ai-act-claim", severity: "high" }] })).toEqual(["questionnaire", "fix", "watch"]);
+    expect(followUpActions({ gaps: [], readiness: { contradicted: 1 } })).toEqual(["questionnaire", "fix", "watch"]);
+    expect(followUpActions({ gaps: [], readiness: { contradicted: 0, checked: [{ status: "contradicted" }] } })).toEqual(["questionnaire", "fix", "watch"]);
+  });
+});
+
+describe("financeSignals", () => {
+  it("finance or insurance customers, a financial firm, a licence or a DORA finding", () => {
+    expect(financeSignals({ prefill: { profile: { customers: ["finance"] } } })).toBe(true);
+    expect(financeSignals({ prefill: { profile: { customers: ["insurance"] } } })).toBe(true);
+    expect(financeSignals({ prefill: { profile: { customers: [], firmType: "financial" } } })).toBe(true);
+    expect(financeSignals({ gaps: [{ id: "finance-no-dora" }] })).toBe(true);
+    expect(financeSignals({ claims: { financial_licence: [{ quote: "Licensed by the FSA" }] } })).toBe(true);
+  });
+  it("nothing for health, HR or no scan at all", () => {
+    expect(financeSignals({ prefill: { profile: { customers: ["health", "public"], firmType: "software" } }, gaps: [{ id: "high-risk-no-governance" }] })).toBe(false);
+    expect(financeSignals({})).toBe(false);
   });
 });

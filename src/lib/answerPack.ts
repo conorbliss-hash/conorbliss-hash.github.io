@@ -16,7 +16,16 @@ export type Readiness = {
   total: number;
 };
 
-export type PackStatus = "answered" | "contradicted" | "thin" | "missing" | "private";
+export type PackStatus = "answered" | "contradicted" | "thin" | "trust" | "missing" | "private";
+
+/** The firm's trust centre, when the scanner found one. readable is false when it loads with
+ * JavaScript (Vanta, SafeBase, Drata and the like) and the scanner couldn't read it. Older cached
+ * results don't have it. */
+export type TrustCentre = { url: string; readable: boolean; platform?: string };
+
+/** Questions a trust centre usually answers. With an unreadable trust centre these become "Check
+ * your trust centre" instead of "Not on your site" or "Needs your own records". */
+export const TRUST_IDS = new Set(["providers", "assessment", "documentation", "incidents", "accountability", "attacks", "audit", "location", "training", "ai-act-role"]);
 
 export const BANK: { n: number; id: string; short: string; text: string; evidence: string; web: boolean }[] = [
   { n: 1, id: "testing", short: "How it was tested", text: "How was the AI tested (accuracy, bias, robustness) before release?", evidence: "A dated test report for each AI feature.", web: true },
@@ -47,8 +56,12 @@ export type PackItem = {
   short: string;
   question: string;
   status: PackStatus;
-  /** Paste-ready draft. Quotes are the company's own words; brackets mark what they must add. */
+  /** Paste-ready draft. Quotes are the company's own words; brackets mark what they must add.
+   * This is exactly what "Copy answer" copies. */
   draft: string;
+  /** What to have ready if the reviewer asks, shown under the draft and never part of it.
+   * Set only where the draft is pasteable (answered, trust). */
+  haveReady?: string;
   /** What a reviewer will want attached. */
   needs: string;
   evidence: Evidence[];
@@ -58,12 +71,15 @@ export type Pack = {
   items: PackItem[];
   counts: Record<PackStatus, number>;
   total: number;
+  /** The trust centre's address, when it couldn't be read and some answers point to it. */
+  trustCentre?: string;
 };
 
 export const STATUS_LABEL: Record<PackStatus, string> = {
   answered: "Drafted from your site",
   contradicted: "Your pages disagree",
   thin: "Mentioned, no detail",
+  trust: "Check your trust centre",
   missing: "Not on your site",
   private: "Needs your own records",
 };
@@ -84,10 +100,28 @@ const quoted = (e: Evidence[]) => {
   return [...byPage].map(([url, qs]) => `${qs.join(" ")} (${pageName(url)})`).join(" ");
 };
 
-function draftFor(status: PackStatus, evidence: Evidence[], needs: string): string {
+/** One quote as a sentence: capital first letter, end punctuation. The words stay the firm's own. */
+const asSentence = (q: string) => {
+  const s = q.trim().replace(/\s+/g, " ");
+  const c = s.charAt(0).toUpperCase() + s.slice(1);
+  return /[.!?…]["'”’)\]]?$/.test(c) ? c : `${c}.`;
+};
+
+/** An answer the firm can paste: its own sentences, joined, then the page they came from. */
+const pasteable = (e: Evidence[]) => {
+  const sentences = [...new Set(e.map((x) => asSentence(x.quote)).filter((x) => x !== "."))];
+  const pages = [...new Set(e.map((x) => pageName(x.url)))];
+  return `${sentences.join(" ")} (Source: ${pages.join(", ")})`;
+};
+
+function draftFor(status: PackStatus, evidence: Evidence[], needs: string, trustUrl?: string): string {
   switch (status) {
     case "answered":
-      return `As stated on our website: ${quoted(evidence)} [Attach if asked: ${needs}]`;
+      return evidence.length
+        ? pasteable(evidence)
+        : `[Your site answers this, but no quote came back. Check the page and write it in your own words. To answer, you need: ${needs}]`;
+    case "trust":
+      return `See our trust centre: ${trustUrl}`;
     case "contradicted":
       return `[Fix before answering: two of your pages disagree. ${quoted(evidence)} Decide which is true, correct the other page, then answer with that.]`;
     case "thin":
@@ -95,31 +129,46 @@ function draftFor(status: PackStatus, evidence: Evidence[], needs: string): stri
     case "missing":
       return `[Not on your public pages. To answer, you need: ${needs}]`;
     case "private":
-      return `[A website can't show this. To answer, you need: ${needs}]`;
+      return `[Usually in your own records. If you publish it (for example in a trust centre), link to it. To answer, you need: ${needs}]`;
   }
 }
 
 const WEB_TO_PACK: Record<WebStatus, PackStatus> = { answered: "answered", contradicted: "contradicted", claimed: "thin", silent: "missing" };
 
-export function buildPack(r: Readiness): Pack {
+export function buildPack(r: Readiness, opts: { trustCentre?: TrustCentre } = {}): Pack {
   const byId = new Map(r.checked.map((c) => [c.id, c]));
+  // Only an unreadable trust centre changes answers: a readable one was read by the scanner already.
+  const trustUrl = opts.trustCentre && !opts.trustCentre.readable && opts.trustCentre.url ? opts.trustCentre.url : undefined;
   const items = BANK.map((q): PackItem => {
     const c = q.web ? byId.get(q.id) : undefined;
-    const status: PackStatus = c ? WEB_TO_PACK[c.status] : q.web ? "missing" : "private";
+    let status: PackStatus = c ? WEB_TO_PACK[c.status] : q.web ? "missing" : "private";
+    if (trustUrl && TRUST_IDS.has(q.id) && (status === "missing" || status === "private")) status = "trust";
     const evidence = c?.evidence ?? [];
-    return { n: q.n, id: q.id, short: q.short, question: q.text, status, draft: draftFor(status, evidence, q.evidence), needs: q.evidence, evidence };
+    const haveReady = (status === "answered" && evidence.length) || status === "trust" ? q.evidence : undefined;
+    return { n: q.n, id: q.id, short: q.short, question: q.text, status, draft: draftFor(status, evidence, q.evidence, trustUrl), haveReady, needs: q.evidence, evidence };
   });
-  const counts = { answered: 0, contradicted: 0, thin: 0, missing: 0, private: 0 } as Record<PackStatus, number>;
+  const counts = { answered: 0, contradicted: 0, thin: 0, trust: 0, missing: 0, private: 0 } as Record<PackStatus, number>;
   for (const i of items) counts[i.status]++;
-  return { items, counts, total: items.length };
+  return { items, counts, total: items.length, trustCentre: counts.trust ? trustUrl : undefined };
+}
+
+/** The "still to write" tile: the total, and what it's made of, so internal records aren't
+ * lumped in with gaps on the site. */
+export function toWriteTile(c: Record<PackStatus, number>): { n: number; label: string } {
+  const parts = [
+    c.private && `${c.private} need${c.private === 1 ? "s" : ""} your internal records`,
+    c.missing && `${c.missing} missing from your site`,
+    c.trust && `${c.trust} to check in your trust centre`,
+  ].filter(Boolean);
+  return { n: c.private + c.missing + c.trust, label: parts.length ? parts.join(" · ") : "nothing left to write" };
 }
 
 const csvCell = (s: string) => `"${s.replace(/"/g, '""')}"`;
 
 /** One row per question, ready to paste into a spreadsheet questionnaire. */
 export function packCsv(p: Pack, site: string): string {
-  const head = ["#", "Question", "Status", "Draft answer", "Evidence a reviewer will ask for", "Source pages"];
-  const rows = p.items.map((i) => [String(i.n), i.question, STATUS_LABEL[i.status], i.draft, i.needs, i.evidence.map((e) => e.url).join(" ")]);
+  const head = ["#", "Question", "Status", "Draft answer", "Have ready if asked", "Evidence a reviewer will ask for", "Source pages"];
+  const rows = p.items.map((i) => [String(i.n), i.question, STATUS_LABEL[i.status], i.draft, i.haveReady ?? "", i.needs, i.evidence.map((e) => e.url).join(" ")]);
   const note = [`AI Answer Pack for ${site}. Drafted from public pages by the Customer AI review check (conorbliss.com/intelligence-on-tap). Check every answer before you send it. General information, not legal advice.`];
   // BOM so Excel reads the quotes' accents correctly.
   return "﻿" + [note, head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
@@ -135,7 +184,9 @@ export function aiPageMarkdown(p: Pack, company: string): string {
         ? i.evidence.map((e) => `> ${e.quote.trim()}`).join("\n>\n") + (i.status === "thin" ? `\n\n[Add the detail: ${i.needs}]` : "")
         : i.status === "contradicted"
           ? `[Your pages disagree on this. Settle it first:]\n\n${i.evidence.map((e) => `> ${e.quote.trim()} (${pageName(e.url)})`).join("\n>\n")}`
-          : `[Write this: ${i.needs}]`;
+          : i.status === "trust"
+            ? `[Check your trust centre first (${p.trustCentre}). Then write this: ${i.needs}]`
+            : `[Write this: ${i.needs}]`;
     return `## ${title}\n\n${body}\n`;
   };
   return [

@@ -64,3 +64,35 @@ export const scanErrorMessage = (status: number): string => {
   if (status === 503) return "Scanning is paused for today. Answer the questions instead, or try tomorrow.";
   return "We couldn't open that site. Check the address or try it with www., or answer the questions instead.";
 };
+
+export type FollowUpAction = "questionnaire" | "fix" | "watch";
+
+/** The next steps under an answer pack. "Send me the fixes" is offered only when there's something
+ * to fix: a place the pages disagree, or a high-severity finding. */
+export const followUpActions = (scan: {
+  gaps: { id: string; severity: string }[];
+  readiness?: { contradicted?: number; checked?: { status: string }[] };
+}): FollowUpAction[] => {
+  const clash =
+    disagreements(scan.gaps).length > 0 ||
+    Boolean(scan.readiness?.contradicted) ||
+    Boolean(scan.readiness?.checked?.some((c) => c.status === "contradicted"));
+  const high = scan.gaps.some((g) => g.severity === "high");
+  return clash || high ? ["questionnaire", "fix", "watch"] : ["questionnaire", "watch"];
+};
+
+/** True when the scan shows the firm sells to banks or insurers (or is one), so DORA is worth
+ * mentioning: finance or insurance customers, a financial firm, a licence, or a DORA finding. */
+export const financeSignals = (scan: {
+  prefill?: { profile?: Partial<Pick<Profile, "customers" | "firmType">> };
+  gaps?: { id: string }[];
+  claims?: { financial_licence?: unknown[] };
+}): boolean => {
+  const p = scan.prefill?.profile;
+  return Boolean(
+    p?.customers?.some((c) => c === "finance" || c === "insurance") ||
+      p?.firmType === "financial" ||
+      (scan.claims?.financial_licence?.length ?? 0) > 0 ||
+      (scan.gaps ?? []).some((g) => /dora/i.test(g.id)),
+  );
+};

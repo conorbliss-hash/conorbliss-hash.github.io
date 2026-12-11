@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Bell, FileQuestion, Loader2, Wand2 } from "lucide-react";
 
 import { trackEvent } from "@/lib/analytics";
+import { consentText, EMAIL_OK, siteOf } from "@/lib/contactForm";
 import { REVIEWED } from "@/lib/rulemap";
 
 // The next steps under every scan result. Each press is stored as a scan_followup event:
@@ -12,11 +13,12 @@ type Action = "questionnaire" | "fix" | "watch";
 
 const FREE_MAIL = /@(gmail|googlemail|hotmail|outlook|live|yahoo|icloud|me|proton|protonmail|aol|gmx)\./i;
 
-const COPY: Record<Action, { button: string; title: string; body: string; done: string }> = {
+// The turnaround comes first. The DORA line only shows when the scan saw bank or insurer signals.
+const copyFor = (finance: boolean): Record<Action, { button: string; title: string; body: string; done: string }> => ({
   questionnaire: {
     button: "Finish a real questionnaire with me",
     title: "Finish your customer's questionnaire with me",
-    body: "Got a security or procurement questionnaire with AI questions from a customer? Tell me who sent it and when it's due. We fill in the missing and thin answers together in one 45-minute call (plus DORA, for banks and insurers), and you get it back within 5 working days. Free.",
+    body: `Back to you within 5 working days, free. Got a security or procurement questionnaire with AI questions from a customer? Tell me who sent it and when it's due. We fill in the missing and thin answers together in one 45-minute call${finance ? " (plus DORA, for banks and insurers)" : ""}.`,
     done: "Thanks. I'll reply within one working day to get the questionnaire from you.",
   },
   watch: {
@@ -28,22 +30,26 @@ const COPY: Record<Action, { button: string; title: string; body: string; done: 
   fix: {
     button: "Suggest fixes",
     title: "Get a suggested rewrite for each flag",
-    body: "For each point above, a suggested sentence that makes your pages agree. I'll send them personally within a few days.",
+    body: "Within a few days: for each point above, a suggested sentence that makes your pages agree. I'll send them personally.",
     done: "Thanks. I'll send the suggested fixes by email within a few days.",
   },
-};
+});
 
 export const FollowUp = ({
   domain,
   flags,
   only,
   heading = "What next?",
+  finance = false,
 }: {
   domain: string;
   flags: number;
   only?: Action[];
   heading?: string;
+  /** The scan shows the firm sells to banks or insurers (financeSignals). */
+  finance?: boolean;
 }) => {
+  const COPY = copyFor(finance);
   const actions: Action[] = only ?? ["questionnaire", "fix", "watch"];
   const [action, setAction] = useState<Action | null>(actions.length === 1 ? actions[0] : null);
   const [note, setNote] = useState("");
@@ -51,9 +57,9 @@ export const FollowUp = ({
   const [consent, setConsent] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
 
-  const site = domain.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
+  const site = siteOf(domain);
   const clean = email.trim().toLowerCase();
-  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean);
+  const emailOk = EMAIL_OK.test(clean);
   const onDomain = emailOk && (clean.endsWith(`@${site}`) || clean.endsWith(`.${site}`));
   const valid = emailOk && consent && (action !== "watch" || onDomain);
 
@@ -157,7 +163,7 @@ export const FollowUp = ({
           )}
           <label className="flex items-start gap-2 text-xs text-muted-foreground">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
-            <span>Store my email{site ? " and this website" : ""} to reply to this. Used for nothing else; ask and it's deleted.</span>
+            <span>{consentText(site)}</span>
           </label>
           {state === "error" && <p className="text-sm text-destructive">That didn't save. Try again in a moment.</p>}
         </form>

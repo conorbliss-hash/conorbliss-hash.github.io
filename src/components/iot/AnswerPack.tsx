@@ -1,18 +1,32 @@
 import { useMemo, useState } from "react";
 import { Check, Copy, Download, ExternalLink, FileText } from "lucide-react";
 
+import { ReportAnswer } from "@/components/iot/ReportAnswer";
 import { trackEvent } from "@/lib/analytics";
-import { aiPageMarkdown, buildPack, packCsv, pageName, STATUS_LABEL, type PackItem, type PackStatus, type Readiness } from "@/lib/answerPack";
+import {
+  aiPageMarkdown,
+  buildPack,
+  packCsv,
+  pageName,
+  STATUS_LABEL,
+  toWriteTile,
+  type PackItem,
+  type PackStatus,
+  type Readiness,
+  type TrustCentre,
+} from "@/lib/answerPack";
 
 const DOT: Record<PackStatus, string> = {
   answered: "bg-primary",
   contradicted: "bg-destructive",
   thin: "bg-accent",
+  // Neutral, not a failure colour: the answer may well be there.
+  trust: "border-2 border-primary bg-background",
   missing: "bg-muted-foreground/40",
   private: "bg-muted-foreground/20",
 };
 
-const ORDER: PackStatus[] = ["contradicted", "answered", "thin", "missing", "private"];
+const ORDER: PackStatus[] = ["contradicted", "answered", "thin", "trust", "missing", "private"];
 
 const save = (name: string, body: string, type: string) => {
   const url = URL.createObjectURL(new Blob([body], { type }));
@@ -23,7 +37,7 @@ const save = (name: string, body: string, type: string) => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-const Row = ({ i }: { i: PackItem }) => {
+const Row = ({ i, domain }: { i: PackItem; domain: string }) => {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -45,6 +59,11 @@ const Row = ({ i }: { i: PackItem }) => {
         <div className="space-y-2 border-t border-border px-3 py-3 text-sm">
           <p className="text-xs text-muted-foreground sm:hidden">{STATUS_LABEL[i.status]}</p>
           <p className="whitespace-pre-wrap rounded-md bg-muted/50 p-3 leading-relaxed">{i.draft}</p>
+          {i.haveReady && (
+            <p className="text-xs text-muted-foreground">
+              <span className="font-medium text-foreground">Have ready:</span> {i.haveReady}
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <button type="button" onClick={copy} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />} {copied ? "Copied" : "Copy answer"}
@@ -54,6 +73,7 @@ const Row = ({ i }: { i: PackItem }) => {
                 {pageName(e.url)} <ExternalLink className="h-3 w-3" />
               </a>
             ))}
+            <ReportAnswer domain={domain} question={i.id} status={i.status} />
           </div>
         </div>
       </details>
@@ -68,13 +88,17 @@ export const AnswerPack = ({
   disagree,
   origin,
   company: named,
+  trustCentre,
 }: {
   readiness: Readiness;
   disagree: number;
   origin: string;
   company?: string;
+  /** From the scanner; older cached results don't have it. */
+  trustCentre?: TrustCentre;
 }) => {
-  const pack = useMemo(() => buildPack(readiness), [readiness]);
+  const pack = useMemo(() => buildPack(readiness, { trustCentre }), [readiness, trustCentre]);
+  const toWrite = toWriteTile(pack.counts);
   const site = pageName(origin);
   const company = named?.trim() || site.split(".")[0].replace(/^./, (c) => c.toUpperCase());
   const items = [...pack.items].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || a.n - b.n);
@@ -88,7 +112,7 @@ export const AnswerPack = ({
             ["answered", pack.counts.answered, "drafted from your pages"],
             ["contradicted", disagree, disagree === 1 ? "place your pages disagree" : "places your pages disagree"],
             ["thin", pack.counts.thin, "mentioned, no detail"],
-            ["missing", pack.counts.missing + pack.counts.private, "you'll need to write"],
+            ["missing", toWrite.n, toWrite.label],
           ] as const
         ).map(([s, n, label]) => (
           <div key={s} className="rounded-lg border border-border bg-background px-3 py-2">
@@ -101,9 +125,26 @@ export const AnswerPack = ({
         ))}
       </div>
 
+      {trustCentre && !trustCentre.readable && trustCentre.url && (
+        <p className="flex items-start gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm">
+          <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${DOT.trust}`} aria-hidden />
+          <span>
+            You have a trust centre at{" "}
+            {/^https?:\/\//i.test(trustCentre.url) ? (
+              <a href={trustCentre.url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                {trustCentre.url}
+              </a>
+            ) : (
+              trustCentre.url
+            )}
+            {`. It loads with JavaScript, so we couldn't read it. Answers marked '${STATUS_LABEL.trust}' may already be there.`}
+          </span>
+        </p>
+      )}
+
       <ul className="space-y-1.5">
         {items.map((i) => (
-          <Row key={i.id} i={i} />
+          <Row key={i.id} i={i} domain={origin} />
         ))}
       </ul>
 
