@@ -123,7 +123,7 @@ function draftFor(status: PackStatus, evidence: Evidence[], needs: string, trust
         ? pasteable(evidence)
         : `[Your site answers this, but no quote came back. Check the page and write it in your own words. To answer, you need: ${needs}]`;
     case "trust":
-      return `See our trust centre: ${trustUrl}`;
+      return `[Check your trust centre covers this first.] See our trust centre: ${trustUrl}`;
     case "contradicted":
       return `[Fix before answering: two of your pages disagree. ${quoted(evidence)} Decide which is true (or explain how both hold), correct the page, then answer with that.]`;
     case "thin":

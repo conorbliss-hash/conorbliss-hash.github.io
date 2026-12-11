@@ -41,7 +41,7 @@ export const ReportAnswer = ({ domain, question, status }: { domain: string; que
     }
   };
 
-  if (state === "done") return <p className="text-xs text-muted-foreground">Thanks. I read every report.</p>;
+  if (state === "done") return <p className="text-xs text-muted-foreground">Thanks, report received.</p>;
 
   if (!open)
     return (

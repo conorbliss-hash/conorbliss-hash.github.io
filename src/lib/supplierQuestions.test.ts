@@ -80,8 +80,8 @@ describe("supplierItems", () => {
 
 describe("helpers", () => {
   it("domainOf strips scheme, www and path", () => {
-    expect(domainOf("https://www.hubert.ai/")).toBe("hubert.ai");
-    expect(domainOf("platform24.com/x")).toBe("platform24.com");
+    expect(domainOf("https://www.acme.example.com/")).toBe("acme.example.com");
+    expect(domainOf("beta.example.org/x")).toBe("beta.example.org");
   });
   it("scanDate is a UTC calendar date", () => {
     expect(scanDate("2026-12-10T23:59:00Z")).toBe("10 December 2026");

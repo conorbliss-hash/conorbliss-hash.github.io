@@ -8,7 +8,7 @@ const r: Readiness = {
   web: 9,
   total: 20,
   checked: [
-    { n: 19, id: "features", short: "", status: "answered", note: "", evidence: [{ quote: "Visiba Triage is our AI-powered triage tool", url: "https://www.visibagroup.com/en/" }] },
+    { n: 19, id: "features", short: "", status: "answered", note: "", evidence: [{ quote: "Acme Triage is our AI-powered triage tool", url: "https://www.acme-health.example.com/en/" }] },
     { n: 14, id: "location", short: "", status: "contradicted", note: "", evidence: [{ quote: "Data stays in Sweden", url: "https://x.se/a" }, { quote: "Support may access data from the US", url: "https://x.se/b" }] },
     { n: 20, id: "ai-act-role", short: "", status: "claimed", note: "", evidence: [{ quote: "We follow the AI Act", url: "https://x.se/c" }] },
     { n: 2, id: "providers", short: "", status: "silent", note: "", evidence: [] },
@@ -28,7 +28,7 @@ describe("answer pack", () => {
     const p = buildPack(r);
     const by = (id: string) => p.items.find((i) => i.id === id)!;
     expect(by("features").status).toBe("answered");
-    expect(by("features").draft).toBe("Visiba Triage is our AI-powered triage tool. (Source: visibagroup.com/en)");
+    expect(by("features").draft).toBe("Acme Triage is our AI-powered triage tool. (Source: acme-health.example.com/en)");
     expect(by("location").status).toBe("contradicted");
     expect(by("location").draft).toMatch(/^\[Fix before answering/);
     expect(by("ai-act-role").status).toBe("thin");
@@ -40,21 +40,21 @@ describe("answer pack", () => {
   });
 
   it("exports a CSV with a header, a note and 20 rows, quotes escaped", () => {
-    const csv = packCsv(buildPack(r), "visibagroup.com");
+    const csv = packCsv(buildPack(r), "acme-health.example.com");
     const lines = csv.trim().split("\r\n");
     expect(lines).toHaveLength(22);
     expect(lines[1]).toBe('"#","Question","Status","Draft answer","Have ready if asked","Source pages"');
     // The "have ready" line is its own column, not part of the answer.
-    expect(csv).toContain('"Visiba Triage is our AI-powered triage tool. (Source: visibagroup.com/en)","An AI inventory listing every AI feature."');
+    expect(csv).toContain('"Acme Triage is our AI-powered triage tool. (Source: acme-health.example.com/en)","An AI inventory listing every AI feature."');
     expect(csv).not.toContain("Attach if asked");
     const quoted = packCsv(buildPack({ ...r, checked: [{ n: 19, id: "features", short: "", status: "answered", note: "", evidence: [{ quote: 'We call it "Triage"', url: "https://example.com/" }] }] }), "example.com");
     expect(quoted).toContain('"We call it ""Triage"". (Source: example.com)"');
   });
 
   it("builds a How-we-use-AI draft from the same answers", () => {
-    const md = aiPageMarkdown(buildPack(r), "Visiba");
-    expect(md).toMatch(/^# How Visiba uses AI/);
-    expect(md).toContain("> Visiba Triage is our AI-powered triage tool");
+    const md = aiPageMarkdown(buildPack(r), "Acme");
+    expect(md).toMatch(/^# How Acme uses AI/);
+    expect(md).toContain("> Acme Triage is our AI-powered triage tool");
     expect(md).toContain("[Your pages disagree on this.");
     expect(md).toContain("[Write this: The model and provider for each feature");
   });
@@ -126,7 +126,7 @@ describe("answer pack", () => {
         const before = buildPack(r).items.find((x) => x.id === i.id)!;
         if (TRUST_IDS.has(i.id) && (before.status === "missing" || before.status === "private")) {
           expect(i.status).toBe("trust");
-          expect(i.draft).toBe("See our trust centre: https://trust.example.com");
+          expect(i.draft).toBe("[Check your trust centre covers this first.] See our trust centre: https://trust.example.com");
           expect(i.haveReady).toBe(i.needs);
         } else {
           expect(i.status).toBe(before.status);

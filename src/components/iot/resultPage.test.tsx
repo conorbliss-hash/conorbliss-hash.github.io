@@ -51,7 +51,7 @@ describe("ReportAnswer", () => {
     fireEvent.click(screen.getByRole("button", { name: "Report a wrong answer" }));
     fireEvent.change(screen.getByLabelText(/What's wrong with this answer/), { target: { value: "  Both are true: EU only.  " } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    await screen.findByText("Thanks. I read every report.");
+    await screen.findByText("Thanks, report received.");
     expect(insert).toHaveBeenCalledWith({
       event_name: "answer_reported",
       path: "/intelligence-on-tap",
@@ -108,6 +108,6 @@ describe("AnswerPack", () => {
     expect(line.textContent).toBe(
       "You have a trust centre at https://trust.example.com. It loads with JavaScript, so we couldn't read it. Answers marked 'Check your trust centre' may already be there.",
     );
-    expect(screen.getAllByText("See our trust centre: https://trust.example.com")).toHaveLength(10);
+    expect(screen.getAllByText("[Check your trust centre covers this first.] See our trust centre: https://trust.example.com")).toHaveLength(10);
   });
 });
