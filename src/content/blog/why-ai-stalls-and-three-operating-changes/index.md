@@ -7,7 +7,7 @@ cover: cover_site.jpg
 theme: "Where AI pays"
 medium: https://medium.com/@conor.bliss.henaghan/why-ai-stalls-at-many-firms-and-three-operating-changes-that-make-it-pay-e8c6ca5fdb53
 ---
-![100 dots split into four groups. 55 navy dots are more output, 19 grey costs cut, 7 pale kept by staff, and 19 orange have no result yet (stuck in review, blocked or still a pilot).](img01.png)
+![100 dots split into four groups. 55 navy dots are more output, 19 grey costs cut, 7 pale kept by staff, and 19 orange have no result yet (stuck in review, blocked or still a pilot).](img01.jpg)
 
 You bought the licences. Maybe a central team also built an AI tool to take over a job or two. A year on, can you point to what it all paid for?
 
@@ -23,7 +23,7 @@ The firms that did better changed who does what, in one or more of three ways. T
 
 The first change is to let one person own the whole job instead of passing it along a chain of specialists. One company in the study had three roles for every customer: one found the lead, one closed the deal and one looked after the account. They have been merged into one. AI made each step easier to follow, so the details lost in each hand-off became the bigger cost. Another company folded designer, product manager, engineer and tester into a single role.
 
-![Three groups of grey dots, each a separate job, with lines that converge into one orange ticked dot. Design, Product, Code and Test become One builder. Leads, Sales and Support become One account owner. Finance, IT, Legal and HR become One COO with an AI back office.](img02.png)
+![Three groups of grey dots, each a separate job, with lines that converge into one orange ticked dot. Design, Product, Code and Test become One builder. Leads, Sales and Support become One account owner. Finance, IT, Legal and HR become One COO with an AI back office.](img02.jpg)
 
 This works because much of the delay comes from passing work between people. AI makes each piece of the work faster, but every pass between people still means waiting, a meeting and a chance to lose details. Think of a relay race: the runners are fast, and races are lost at the baton pass. When one person can do every piece with AI's help, the passes disappear.
 
@@ -33,7 +33,7 @@ Here’s what that looked like for us. We built a tool that turns data into slid
 
 The second change is to move people to the work AI still can't do, which is mostly checking, deciding and dealing with people. At a construction company in the study, project managers used to phone crews at each site every morning, then write up a daily report for the customer. Now an AI agent, software that acts on its own, messages the crews and writes and sends the report. The managers use their mornings to talk to customers about what's urgent. At an HR support firm, an agent took over checking who qualifies for benefits. That team moved to answering clients' calls, which the firm hadn't had the people to do before.
 
-![Flow diagram from Before AI to Now. Left: new with AI 68 tasks, tech staff 63, business staff 34, experts and executives 10. Right: automated 37, tech staff 59, business staff 34, experts and executives 45. The orange bands flowing into experts and executives are highlighted.](img03.png)
+![Flow diagram from Before AI to Now. Left: new with AI 68 tasks, tech staff 63, business staff 34, experts and executives 10. Right: automated 37, tech staff 59, business staff 34, experts and executives 45. The orange bands flowing into experts and executives are highlighted.](img03.jpg)
 
 This matters because when AI makes drafting fast, work piles up at whoever checks it and signs it off. In the study, checking AI’s output was the most-cited hold-up. I’ve written about that pile-up in [AI speeds up the work, not the results](/blog/ai-speeds-up-the-work-not-the-results/). Putting more people there is how faster drafting turns into faster delivery.
 

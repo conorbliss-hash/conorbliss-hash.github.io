@@ -69,7 +69,7 @@ The flattening is real, but it’s a story about price, not appetite. The firms 
 
 ### About the author
 
-*I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on [LinkedIn](https://www.linkedin.com/in/conor-bliss/) to compare notes.*
+*I build the agents, data foundations and governance that get AI into production. If you’re working on this, message me on* [*LinkedIn*](https://www.linkedin.com/in/conor-bliss/) *to compare notes.*
 
 ### About the data
 

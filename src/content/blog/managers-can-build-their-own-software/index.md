@@ -7,7 +7,7 @@ cover: cover_site.jpg
 theme: "Getting AI to work"
 medium: https://medium.com/@conor.bliss.henaghan/your-managers-can-now-build-their-own-software-fc2141c89cfc
 ---
-![Customers will ask about every AI service your managers pick. Diagram: five managers’ tools each send data to an AI service, one approved and four never assessed, all leading to one customer question, “Which AI providers process our data?”, which 6 of 8 public frameworks ask.](img01.png)
+![Customers will ask about every AI service your managers pick. Diagram: five managers’ tools each send data to an AI service, one approved and four never assessed, all leading to one customer question, “Which AI providers process our data?”, which 6 of 8 public frameworks ask.](img01.jpg)
 
 Most executives file AI coding agents under engineering productivity: developers write code faster, and the gains show up in the product roadmap. That is true, and it is the smaller story. The same agents now build software for people who have never written any.
 
@@ -19,7 +19,7 @@ Picture the kind of tool a manager can now build. Each morning, before they open
 
 A year ago that would have been an IT project with a budget and a queue. Now a manager can build one in days with a coding agent, an AI tool that writes software from plain-language instructions. The AI itself is the easy part. The hard part is getting the work into it: connecting the meeting notes, the mail and the calendar so that each promise turns up once, and only once.
 
-![Getting your work into the tool is the hard part, not the AI. Flow chart: meetings, mail and calendar reach your tool read-only; it checks each source was reached and shows what was skipped; it keeps one ranked list with a plan per item; you pick what to start; an agent does the legwork and only drafts; you check and send it yourself.](img02.png)
+![Getting your work into the tool is the hard part, not the AI. Flow chart: meetings, mail and calendar reach your tool read-only; it checks each source was reached and shows what was skipped; it keeps one ranked list with a plan per item; you pick what to start; an agent does the legwork and only drafts; you check and send it yourself.](img02.jpg)
 
 ### The upside is more work done without more people
 
@@ -27,7 +27,7 @@ Most coordination failures aren’t failures of effort. They are promises made i
 
 That matters to firms trying to grow without hiring. The gain doesn’t come from a central AI programme; it comes from the people closest to the work fixing their own bottlenecks. Research points the same way. One test was built from a payments company’s real procedures. The same AI completed about four in ten tasks when it had to ask for the facts as it went. Given all the facts up front, it completed seven in ten. What the AI knows about the work matters as much as how clever it is. So a tool built by the person who knows the work can beat a bigger one that doesn’t.
 
-![The same AI completes far more tasks with all the facts up front. Dot chart of tasks passed out of 10 by one AI model in BizAgentBench: 43% with only the task, 50% with the right documents added, 70% with all the facts of the request up front.](img03.png)
+![The same AI completes far more tasks with all the facts up front. Dot chart of tasks passed out of 10 by one AI model in BizAgentBench: 43% with only the task, 50% with the right documents added, 70% with all the facts of the request up front.](img03.jpg)
 
 ### The exposure is customer data you can’t account for
 
