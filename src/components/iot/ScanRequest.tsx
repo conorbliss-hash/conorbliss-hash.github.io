@@ -128,7 +128,7 @@ export const ScanRequest = ({ profile, isExample }: { profile: Profile; isExampl
         {state === "sending" ? "Sending…" : "Check my website"}
       </button>
       {state === "error" && (
-        <p className="mt-3 text-sm text-destructive">That didn't send. Try again, or email the website to conor.bliss.henaghan@gmail.com.</p>
+        <p className="mt-3 text-sm text-destructive">That didn't send. Try again in a minute.</p>
       )}
     </form>
   );

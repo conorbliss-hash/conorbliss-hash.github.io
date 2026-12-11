@@ -229,7 +229,7 @@ const SignUp = ({ profile, count }: { profile: Profile; count: number }) => {
         </span>
       </label>
       {state === "error" && (
-        <p className="mt-3 text-sm text-destructive">That didn't save. Try again, or email conor.bliss.henaghan@gmail.com.</p>
+        <p className="mt-3 text-sm text-destructive">That didn't save. Try again in a minute.</p>
       )}
     </form>
   );
