@@ -10,6 +10,8 @@ export type Evidence = { quote: string; url: string };
 export type WebStatus = "answered" | "contradicted" | "claimed" | "silent";
 export type Readiness = {
   checked: { n: number; id: string; short: string; status: WebStatus; note: string; evidence: Evidence[] }[];
+  /** Records questions the site partly answers in public (scans from 11 Dec 2026): status "claimed". */
+  records?: { n: number; id: string; short: string; status: WebStatus; note: string; evidence: Evidence[] }[];
   answered: number;
   contradicted: number;
   web: number;
@@ -137,10 +139,11 @@ const WEB_TO_PACK: Record<WebStatus, PackStatus> = { answered: "answered", contr
 
 export function buildPack(r: Readiness, opts: { trustCentre?: TrustCentre } = {}): Pack {
   const byId = new Map(r.checked.map((c) => [c.id, c]));
+  const records = new Map((r.records ?? []).filter((c) => c.evidence?.length).map((c) => [c.id, c]));
   // Only an unreadable trust centre changes answers: a readable one was read by the scanner already.
   const trustUrl = opts.trustCentre && !opts.trustCentre.readable && opts.trustCentre.url ? opts.trustCentre.url : undefined;
   const items = BANK.map((q): PackItem => {
-    const c = q.web ? byId.get(q.id) : undefined;
+    const c = q.web ? byId.get(q.id) : records.get(q.id);
     let status: PackStatus = c ? WEB_TO_PACK[c.status] : q.web ? "missing" : "private";
     if (trustUrl && TRUST_IDS.has(q.id) && (status === "missing" || status === "private")) status = "trust";
     const evidence = c?.evidence ?? [];

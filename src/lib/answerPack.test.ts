@@ -148,3 +148,21 @@ describe("answer pack", () => {
     });
   });
 });
+
+describe("records questions with public evidence (scanner 11 Dec)", () => {
+  it("shows a partly public records answer as 'Mentioned, no detail' with the quote", () => {
+    const r = {
+      checked: [],
+      records: [{ n: 5, id: "logging", short: "", status: "claimed" as const, note: "", evidence: [{ quote: "We keep audit logging on every privileged action.", url: "https://example.com/security" }] }],
+      answered: 0,
+      contradicted: 0,
+      web: 9,
+      total: 20,
+    };
+    const p = buildPack(r);
+    const logging = p.items.find((i) => i.id === "logging")!;
+    expect(logging.status).toBe("thin");
+    expect(logging.draft).toContain("We keep audit logging on every privileged action.");
+    expect(p.items.find((i) => i.id === "audit")!.status).toBe("private");
+  });
+});
