@@ -43,7 +43,7 @@ describe("answer pack", () => {
     const csv = packCsv(buildPack(r), "visibagroup.com");
     const lines = csv.trim().split("\r\n");
     expect(lines).toHaveLength(22);
-    expect(lines[1]).toBe('"#","Question","Status","Draft answer","Have ready if asked","Evidence a reviewer will ask for","Source pages"');
+    expect(lines[1]).toBe('"#","Question","Status","Draft answer","Have ready if asked","Source pages"');
     // The "have ready" line is its own column, not part of the answer.
     expect(csv).toContain('"Visiba Triage is our AI-powered triage tool. (Source: visibagroup.com/en)","An AI inventory listing every AI feature."');
     expect(csv).not.toContain("Attach if asked");

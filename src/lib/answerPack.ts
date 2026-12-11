@@ -123,9 +123,9 @@ function draftFor(status: PackStatus, evidence: Evidence[], needs: string, trust
     case "trust":
       return `See our trust centre: ${trustUrl}`;
     case "contradicted":
-      return `[Fix before answering: two of your pages disagree. ${quoted(evidence)} Decide which is true, correct the other page, then answer with that.]`;
+      return `[Fix before answering: two of your pages disagree. ${quoted(evidence)} Decide which is true (or explain how both hold), correct the page, then answer with that.]`;
     case "thin":
-      return `Our website says: ${quoted(evidence)} [A reviewer will ask for the detail behind this: ${needs}]`;
+      return `${pasteable(evidence)} [Add the detail a reviewer will ask for: ${needs}]`;
     case "missing":
       return `[Not on your public pages. To answer, you need: ${needs}]`;
     case "private":
@@ -167,8 +167,8 @@ const csvCell = (s: string) => `"${s.replace(/"/g, '""')}"`;
 
 /** One row per question, ready to paste into a spreadsheet questionnaire. */
 export function packCsv(p: Pack, site: string): string {
-  const head = ["#", "Question", "Status", "Draft answer", "Have ready if asked", "Evidence a reviewer will ask for", "Source pages"];
-  const rows = p.items.map((i) => [String(i.n), i.question, STATUS_LABEL[i.status], i.draft, i.haveReady ?? "", i.needs, i.evidence.map((e) => e.url).join(" ")]);
+  const head = ["#", "Question", "Status", "Draft answer", "Have ready if asked", "Source pages"];
+  const rows = p.items.map((i) => [String(i.n), i.question, STATUS_LABEL[i.status], i.draft, i.haveReady ?? i.needs, i.evidence.map((e) => e.url).join(" ")]);
   const note = [`AI Answer Pack for ${site}. Drafted from public pages by the Customer AI review check (conorbliss.com/intelligence-on-tap). Check every answer before you send it. General information, not legal advice.`];
   // BOM so Excel reads the quotes' accents correctly.
   return "﻿" + [note, head, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
@@ -191,7 +191,7 @@ export function aiPageMarkdown(p: Pack, company: string): string {
   };
   return [
     `# How ${company} uses AI\n`,
-    `[Draft built from your own website by Intelligence on Tap. Quotes are your words; brackets are what to add. Check it before you publish.]\n`,
+    `[Draft built from your own website by the Customer AI review check. Quotes are your words; brackets are what to add. Check it before you publish.]\n`,
     section("Where we use AI", "features"),
     section("Which AI providers process your data", "providers"),
     section("Where your data is processed and kept", "location"),

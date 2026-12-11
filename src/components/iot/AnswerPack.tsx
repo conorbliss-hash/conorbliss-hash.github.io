@@ -171,7 +171,7 @@ export const AnswerPack = ({
         </button>
       </div>
       <p className="text-xs text-muted-foreground">
-        Every draft uses only words from your own public pages. Brackets mark what you need to add. Check each answer before you send it.
+        Drafts use only your own published words. Brackets mark what you need to add. Check each answer before you send it.
         General information, not legal advice.
       </p>
     </section>
