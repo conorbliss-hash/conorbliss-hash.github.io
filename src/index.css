@@ -526,3 +526,24 @@
     @apply my-10 border-border;
   }
 }
+
+/* Supplier check: when a supplier result is on the page, print (and "Save as PDF") shows only its
+   print copy, which SupplierView portals directly under <body>. */
+@media print {
+  body:has(> .print-root) > :not(.print-root) {
+    display: none !important;
+  }
+  body:has(> .print-root) {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .print-root {
+    display: block !important;
+    font-family: Manrope, system-ui, sans-serif;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+  @page {
+    margin: 18mm;
+  }
+}

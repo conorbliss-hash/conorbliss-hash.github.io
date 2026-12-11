@@ -62,7 +62,18 @@ const Row = ({ i }: { i: PackItem }) => {
 };
 
 /** The free pack: a draft answer to each of the 20 questions, from the site's own words. */
-export const AnswerPack = ({ readiness, origin, company: named }: { readiness: Readiness; origin: string; company?: string }) => {
+// disagree: the number of clashes listed under "Fix first" (scanAI's disagreements), so the tile and the cards agree.
+export const AnswerPack = ({
+  readiness,
+  disagree,
+  origin,
+  company: named,
+}: {
+  readiness: Readiness;
+  disagree: number;
+  origin: string;
+  company?: string;
+}) => {
   const pack = useMemo(() => buildPack(readiness), [readiness]);
   const site = pageName(origin);
   const company = named?.trim() || site.split(".")[0].replace(/^./, (c) => c.toUpperCase());
@@ -75,7 +86,7 @@ export const AnswerPack = ({ readiness, origin, company: named }: { readiness: R
         {(
           [
             ["answered", pack.counts.answered, "drafted from your pages"],
-            ["contradicted", pack.counts.contradicted, "where your pages disagree"],
+            ["contradicted", disagree, disagree === 1 ? "place your pages disagree" : "places your pages disagree"],
             ["thin", pack.counts.thin, "mentioned, no detail"],
             ["missing", pack.counts.missing + pack.counts.private, "you'll need to write"],
           ] as const
