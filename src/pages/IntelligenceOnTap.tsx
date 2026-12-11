@@ -4,7 +4,7 @@ import { ArrowLeft, Check, ChevronDown, ExternalLink, ShieldCheck, Sparkles } fr
 import portrait from "@/assets/portrait-city.webp";
 import { FollowUp } from "@/components/iot/FollowUp";
 import { ScanRequest } from "@/components/iot/ScanRequest";
-import { SCAN_ENABLED, SiteScan } from "@/components/iot/SiteScan";
+import { SCAN_ENABLED, type ScanWho, SiteScan } from "@/components/iot/SiteScan";
 import { trackEvent, trackPageview } from "@/lib/analytics";
 import {
   BLANK_PROFILE,
@@ -310,6 +310,8 @@ const IntelligenceOnTap = () => {
   const [profile, setProfile] = useState<Profile>(BLANK_PROFILE);
   // start: just the question and the box; scanned: map prefilled from the site; questions: no site, answer by hand.
   const [mode, setMode] = useState<"start" | "scanned" | "questions">("start");
+  // Whose site the scan box is set to: the hero copy follows it.
+  const [scanWho, setScanWho] = useState<ScanWho>("own");
   // High-risk uses are behind a yes/no gate so most visitors never see the eight-way list.
   const [decidesAboutPeople, setDecidesAboutPeople] = useState(false);
   const [showAsk, setShowAsk] = useState(false);
@@ -367,11 +369,14 @@ const IntelligenceOnTap = () => {
             <Sparkles className="h-3.5 w-3.5" /> For B2B software firms whose customers ask about AI
           </p>
           <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight [text-wrap:balance] md:text-5xl">
-            Your customers are asking how you use AI. Can your website answer?
+            {scanWho === "supplier"
+              ? "Checking a supplier's AI? Start with what their website says."
+              : "Your customers are asking how you use AI. Can your website answer?"}
           </h1>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            Enter your website. In about a minute you get a free draft answer to each of the 20 AI questions customers' security and
-            procurement reviewers ask, written from your own pages and ready for your next questionnaire.
+            {scanWho === "supplier"
+              ? "Enter a supplier's website. In about a minute you get the questions worth asking them about their AI, with the quotes and pages behind them where there are any."
+              : "Enter your website. In about a minute you get a free draft answer to each of the 20 AI questions customers' security and procurement reviewers ask, written from your own pages and ready for your next questionnaire."}
           </p>
 
           <div className="mt-6">
@@ -382,6 +387,7 @@ const IntelligenceOnTap = () => {
                   setMode("scanned");
                   setAiNote(aiAssumed ? "assumed" : null);
                 }}
+                onWhoChange={setScanWho}
                 onAIAnswer={(usesAI) => {
                   if (usesAI) setProfile((p) => (p.aiUse === "none" ? { ...p, aiUse: "internal" } : p));
                   setAiNote(usesAI ? null : "saidNo");

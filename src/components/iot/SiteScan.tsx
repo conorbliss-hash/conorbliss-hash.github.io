@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, ExternalLink, Loader2, Search } from "lucide-react";
 
 import { AnswerPack } from "@/components/iot/AnswerPack";
 import { FollowUp } from "@/components/iot/FollowUp";
+import { SupplierView } from "@/components/iot/SupplierView";
 import type { Evidence, Readiness } from "@/lib/answerPack";
 import { trackEvent } from "@/lib/analytics";
 import { disagreements, isAIGap, mapProfile, noAIFound, scanErrorMessage } from "@/lib/scanAI";
@@ -14,6 +15,8 @@ const ENDPOINT = import.meta.env.VITE_SCAN_ENDPOINT as string | undefined;
 export const SCAN_ENABLED = Boolean(ENDPOINT);
 
 type Confidence = "found" | "inferred" | "unknown";
+/** Whose site is scanned: the visitor's own (defence) or a supplier's (vendor risk). ?mode=supplier links to the second. */
+export type ScanWho = "own" | "supplier";
 type Gap = { id: string; severity: "high" | "medium" | "low"; title: string; detail: string; evidence: Evidence[] };
 export type ScanResult = {
   origin: string;
@@ -83,9 +86,11 @@ const GapCard = ({ g }: { g: Gap }) => (
 export const SiteScan = ({
   onPrefill,
   onAIAnswer,
+  onWhoChange,
 }: {
   onPrefill: (p: Profile, aiAssumed: boolean) => void;
   onAIAnswer?: (usesAI: boolean) => void;
+  onWhoChange?: (who: ScanWho) => void;
 }) => {
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
@@ -93,6 +98,34 @@ export const SiteScan = ({
   const [result, setResult] = useState<ScanResult | null>(null);
   // Only asked when the scan found no AI: "unset" until the visitor answers.
   const [aiChoice, setAiChoice] = useState<"unset" | "yes" | "no">("unset");
+  const [who, setWho] = useState<ScanWho>("own");
+  // A supplier scan doesn't pre-fill the visitor's own rules map; switching to "My company" afterwards does.
+  const prefilled = useRef(false);
+  // Read after mount: the page is prerendered, so there's no window on the first render.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("mode") === "supplier") {
+      setWho("supplier");
+      onWhoChange?.("supplier");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const prefill = (r: ScanResult) => {
+    const start = mapProfile(r);
+    onPrefill(start.profile, start.aiAssumed);
+    prefilled.current = true;
+  };
+  const choose = (next: ScanWho) => {
+    if (next === who) return;
+    setWho(next);
+    onWhoChange?.(next);
+    trackEvent("Scan mode chosen", { mode: next });
+    const u = new URL(window.location.href);
+    if (next === "supplier") u.searchParams.set("mode", "supplier");
+    else u.searchParams.delete("mode");
+    window.history.replaceState(window.history.state, "", u);
+    if (next === "own" && result && !prefilled.current) prefill(result);
+  };
+  const supplier = who === "supplier";
 
   const scan = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,6 +138,7 @@ export const SiteScan = ({
     setError(null);
     setResult(null);
     setAiChoice("unset");
+    prefilled.current = false;
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 120_000);
     try {
@@ -122,9 +156,8 @@ export const SiteScan = ({
         return;
       }
       setResult(body as ScanResult);
-      const start = mapProfile(body as ScanResult);
-      onPrefill(start.profile, start.aiAssumed);
-      trackEvent("Site scanned", { gaps: (body as ScanResult).gaps.length, cached: Boolean(body.cached) });
+      if (!supplier) prefill(body as ScanResult);
+      trackEvent("Site scanned", { gaps: (body as ScanResult).gaps.length, cached: Boolean(body.cached), mode: who });
     } catch (err) {
       setError(
         err instanceof DOMException && err.name === "AbortError"
@@ -157,17 +190,39 @@ export const SiteScan = ({
   };
 
   return (
-    <section aria-label="Scan your website">
+    <section aria-label={supplier ? "Check a supplier's website" : "Scan your website"}>
+      <div role="radiogroup" aria-label="Whose website?" className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-muted-foreground">Whose website?</span>
+        {(
+          [
+            ["own", "My company"],
+            ["supplier", "A supplier"],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="radio"
+            aria-checked={who === value}
+            onClick={() => choose(value)}
+            className={`inline-flex h-9 items-center rounded-full border px-4 font-medium transition-colors ${
+              who === value ? "border-primary bg-primary/10 text-primary" : "border-border bg-card text-foreground hover:border-primary/50"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <form onSubmit={scan} className="flex flex-col gap-2 sm:flex-row">
         <label htmlFor="iot-url" className="sr-only">
-          Company website
+          {supplier ? "Supplier website" : "Company website"}
         </label>
         <input
           id="iot-url"
           type="text"
           inputMode="url"
           autoComplete="url"
-          placeholder="yourcompany.com"
+          placeholder={supplier ? "supplier.com" : "yourcompany.com"}
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           disabled={!ENDPOINT || busy}
@@ -179,7 +234,7 @@ export const SiteScan = ({
           className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-primary px-6 text-base font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-          {busy ? "Drafting your answers…" : "Get my free answers"}
+          {busy ? (supplier ? "Reading their pages…" : "Drafting your answers…") : supplier ? "Check this supplier" : "Get my free answers"}
         </button>
       </form>
 
@@ -195,7 +250,9 @@ export const SiteScan = ({
 
       {result && (
         <div className="mt-6 space-y-6 rounded-2xl border border-border bg-card p-5" aria-live="polite">
-          {noAI ? (
+          {supplier ? (
+            <SupplierView scan={result} noAI={noAIFound(result)} />
+          ) : noAI ? (
             <>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-primary">Scan result</p>
