@@ -111,7 +111,10 @@ const asSentence = (q: string) => {
 
 /** An answer the firm can paste: its own sentences, joined, then the page they came from. */
 const pasteable = (e: Evidence[]) => {
-  const sentences = [...new Set(e.map((x) => asSentence(x.quote)).filter((x) => x !== "."))];
+  const unique = [...new Set(e.map((x) => asSentence(x.quote)).filter((x) => x !== "."))];
+  // Drop a quote that is only a piece of a longer one ("ISO 42001." inside "ISO 42001 certified by DNV.").
+  const key = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const sentences = unique.filter((x, i) => !unique.some((y, j) => j !== i && key(y).length > key(x).length && ` ${key(y)} `.includes(` ${key(x)} `)));
   const pages = [...new Set(e.map((x) => pageName(x.url)))];
   return `${sentences.join(" ")} (Source: ${pages.join(", ")})`;
 };

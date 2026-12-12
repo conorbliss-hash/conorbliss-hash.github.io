@@ -82,6 +82,14 @@ describe("answer pack", () => {
       expect(i.draft).toBe("We use Microsoft. (Source: example.com/a, example.com/b)");
     });
 
+    it("drops a quote that is only a fragment of a longer one", () => {
+      const i = one([
+        { quote: "ISO 42001", url: "https://example.com/" },
+        { quote: "ISO 42001 certified by an accredited body and ISO 27001.", url: "https://example.com/trust" },
+      ]);
+      expect(i.draft).toBe("ISO 42001 certified by an accredited body and ISO 27001. (Source: example.com, example.com/trust)");
+    });
+
     it("an answered item with no quote stays a placeholder, never a pasteable-looking answer", () => {
       const i = one([]);
       expect(i.draft).toMatch(/^\[/);
