@@ -95,11 +95,18 @@ export const trackEvent = (
   void record(eventName, props);
 };
 
-/** Where a visit came from: ?ref=… (our own links) or utm_source=…, so outreach and posts can be counted. */
+/** A ref names a campaign or post (li-post-12, outreach-w50), never a person: short slug only. */
+const SOURCE_SLUG = /^[a-z][a-z0-9_-]{0,31}$/;
+
+/**
+ * Where a visit came from: ?ref=… (set on our links; untrusted input) or utm_source=…,
+ * so outreach and posts can be counted. Anything that is not a short slug (an email,
+ * a long id, free text) is dropped, so no personal data ends up in the events table.
+ */
 export const visitSource = (search: string): Record<string, string> | undefined => {
   const q = new URLSearchParams(search);
-  const ref = q.get("ref") ?? q.get("utm_source");
-  return ref ? { ref: ref.slice(0, 64) } : undefined;
+  const ref = (q.get("ref") ?? q.get("utm_source") ?? "").trim().toLowerCase();
+  return SOURCE_SLUG.test(ref) ? { ref } : undefined;
 };
 
 export const trackPageview = () => {

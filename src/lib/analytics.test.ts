@@ -8,7 +8,12 @@ describe("visitSource", () => {
     expect(visitSource("?mode=supplier")).toBeUndefined();
     expect(visitSource("")).toBeUndefined();
   });
-  it("caps the length", () => {
-    expect(visitSource("?ref=" + "a".repeat(200))!.ref).toHaveLength(64);
+  it("drops anything that is not a short slug", () => {
+    expect(visitSource("?ref=" + "a".repeat(200))).toBeUndefined();
+    expect(visitSource("?ref=jane.doe%40acme.com")).toBeUndefined();
+    expect(visitSource("?ref=a@b.com")).toBeUndefined();
+    expect(visitSource("?ref=1234567890")).toBeUndefined();
+    expect(visitSource("?ref=Jane%20Doe")).toBeUndefined();
+    expect(visitSource("?ref=LI-Post-12")).toEqual({ ref: "li-post-12" });
   });
 });
