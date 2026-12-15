@@ -101,7 +101,7 @@ const SOURCE_SLUG = /^[a-z][a-z0-9_-]{0,31}$/;
 /**
  * Where a visit came from: ?ref=… (set on our links; untrusted input) or utm_source=…,
  * so outreach and posts can be counted. Anything that is not a short slug (an email,
- * a long id, free text) is dropped, so no personal data ends up in the events table.
+ * a long id, free text) is dropped, so no emails, ids or free text end up in the events table.
  */
 export const visitSource = (search: string): Record<string, string> | undefined => {
   const q = new URLSearchParams(search);
