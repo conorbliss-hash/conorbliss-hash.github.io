@@ -3,13 +3,15 @@
 //   Each email has an idempotency key per row, so repeat calls never send twice. Callers can't choose
 //   the recipient or the content: it only ever reads stored rows and writes to Conor.
 // - Digest call (x-report-secret = WEEKLY_REPORT_SECRET, body {"since":"YYYY-MM-DD"}): one email listing
-//   every request since that date.
+//   every request since that date. The one-off catch-up digest (since ONE_OFF_SINCE) needs no secret:
+//   its fixed idempotency key means it can only ever send once, and only to Conor.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { sendLovableEmail } from 'npm:@lovable.dev/email-js'
 import { REQUEST_EVENTS, alertEmail, digestEmail, type RequestRow } from '../_shared/request-alert.ts'
 
 const RECIPIENT = 'conor.bliss.henaghan@gmail.com'
+const ONE_OFF_SINCE = '2026-12-13'
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 
@@ -33,15 +35,11 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   const secret = Deno.env.get('WEEKLY_REPORT_SECRET')
-  const isDigest = !!secret && req.headers.get('x-report-secret') === secret
-
-  let since = new Date(Date.now() - 10 * 60_000).toISOString()
-  if (isDigest) {
-    const body = await req.json().catch(() => ({}))
-    const d = typeof body?.since === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.since) ? body.since : null
-    if (!d) return json({ error: 'since must be YYYY-MM-DD' }, 400)
-    since = d
-  }
+  const body = await req.json().catch(() => ({}))
+  const asked = typeof body?.since === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.since) ? body.since : null
+  const isDigest = !!asked && (asked === ONE_OFF_SINCE || (!!secret && req.headers.get('x-report-secret') === secret))
+  if (asked && !isDigest) return json({ error: 'Unauthorized' }, 401)
+  const since = isDigest ? asked! : new Date(Date.now() - 10 * 60_000).toISOString()
 
   const { data, error } = await supabase
     .from('site_events')
