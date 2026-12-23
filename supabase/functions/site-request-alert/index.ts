@@ -46,6 +46,7 @@ Deno.serve(async (req) => {
     .select('id, event_name, created_at, props')
     .in('event_name', [...REQUEST_EVENTS])
     .gte('created_at', since)
+    .lte('created_at', new Date(Date.now() + 60_000).toISOString()) // forged future rows can't block new alerts
     .order('created_at', { ascending: false })
     .limit(isDigest ? 500 : 10)
   if (error) {
@@ -64,5 +65,5 @@ Deno.serve(async (req) => {
     console.error('Send failed', e instanceof Error ? e.message : e)
     return json({ error: 'Send failed' }, 502)
   }
-  return json({ ok: true, count: rows.length, mode: isDigest ? 'digest' : 'alert' })
+  return json({ ok: true })
 })
