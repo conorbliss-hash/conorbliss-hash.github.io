@@ -5,7 +5,7 @@ import portrait from "@/assets/portrait-city.webp";
 import { FollowUp } from "@/components/iot/FollowUp";
 import { ScanRequest } from "@/components/iot/ScanRequest";
 import { SCAN_ENABLED, type ScanWho, SiteScan } from "@/components/iot/SiteScan";
-import { trackEvent, trackPageview } from "@/lib/analytics";
+import { trackEvent, trackPageview, notifyRequest } from "@/lib/analytics";
 import {
   BLANK_PROFILE,
   REVIEWED,
@@ -180,6 +180,7 @@ const SignUp = ({ profile, count }: { profile: Profile; count: number }) => {
       });
       if (error) throw error;
       trackEvent("Briefing signup", { rules: count });
+      notifyRequest();
       setState("done");
     } catch {
       setState("error");
@@ -253,6 +254,7 @@ const Feedback = ({ profile, ruleIds }: { profile: Profile; ruleIds: string[] })
       /* feedback is best-effort */
     }
     trackEvent("Rule map feedback", { verdict });
+    notifyRequest();
     setSent(true);
   };
 

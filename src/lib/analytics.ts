@@ -112,3 +112,11 @@ export const visitSource = (search: string): Record<string, string> | undefined 
 export const trackPageview = () => {
   void record("pageview", typeof window === "undefined" ? undefined : visitSource(window.location.search));
 };
+
+/** After a site request is stored, ask the server to email Conor about it. Best-effort: never blocks the visitor. */
+export const notifyRequest = () => {
+  if (typeof window === "undefined") return;
+  void import("@/integrations/supabase/client")
+    .then(({ supabase }) => supabase.functions.invoke("site-request-alert", { body: {} }))
+    .catch(() => undefined);
+};

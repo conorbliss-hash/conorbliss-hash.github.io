@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Globe, Loader2 } from "lucide-react";
 
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, notifyRequest } from "@/lib/analytics";
 import { REVIEWED, type Profile } from "@/lib/rulemap";
 
 // Until the live scanner is switched on (VITE_SCAN_ENDPOINT), a visitor can still leave
@@ -55,6 +55,7 @@ export const ScanRequest = ({ profile, isExample }: { profile: Profile; isExampl
       });
       if (error) throw error;
       trackEvent("Scan requested", { answered: !isExample });
+      notifyRequest();
       setState("done");
     } catch {
       setState("error");

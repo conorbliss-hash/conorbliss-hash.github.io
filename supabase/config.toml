@@ -6,3 +6,6 @@ project_id = "kuobyfjxjxwmqiwagjyg"
 
   [functions.weekly-traffic-report]
     verify_jwt = false
+
+  [functions.site-request-alert]
+    verify_jwt = false

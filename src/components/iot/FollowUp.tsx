@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Bell, FileQuestion, Loader2, Wand2 } from "lucide-react";
 
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, notifyRequest } from "@/lib/analytics";
 import { consentText, EMAIL_OK, siteOf } from "@/lib/contactForm";
 import { REVIEWED } from "@/lib/rulemap";
 
@@ -82,6 +82,7 @@ export const FollowUp = ({
       });
       if (error) throw error;
       trackEvent("Scan follow-up", { action });
+      notifyRequest();
       setState("done");
     } catch {
       setState("error");
