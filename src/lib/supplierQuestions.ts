@@ -100,7 +100,7 @@ const SPECS: Record<string, Spec> = {
     lead: () => "As a licensed financial firm, how do you handle DORA: ICT risk management, incident reporting, testing, and your register of ICT third-party providers, including AI providers?",
   },
   "finance-no-dora": {
-    lead: () => "You sell to banks and insurers. Can you share your DORA contract terms or addendum, and the details a financial customer needs for its register of ICT third-party providers?",
+    lead: () => "You sell to financial firms such as banks or insurers. Can you share your DORA contract terms or addendum, and the details a financial customer needs for its register of ICT third-party providers?",
   },
   // The scanner's evidence here is a quote about who they sell to, which doesn't explain why a buyer asks.
   "nis2-buyers-no-security-page": {
@@ -155,10 +155,13 @@ export const NO_AI_QUESTION =
 
 /** Asked when the site describes decisions about people made by automated means. */
 export const AUTOMATED_DECISIONS_QUESTION =
-  "Your site describes automated decisions about people. Which decisions are fully automated, how can a person ask for a human to review one, and where do you explain this to them (GDPR Art. 22)?";
-const AUTOMATED = /\bautomated (individual )?decision|\bdecisions?\b[^.]{0,60}\bautomat|\bautomat\w*\b[^.]{0,40}\bdecisions?\b|\bprofiling\b/i;
-// "There is neither profiling nor automated decision-making" is a denial, not a sign.
-const DENIES_AUTOMATED = /\b(no|neither|nor|not|never|don't|doesn't|do not|does not)\b[^.]{0,40}\b(automat|profiling)/i;
+  "Your site mentions automated decision-making. Do you make any fully automated decisions about people? If so, how can a person ask for a human to review one, and where do you explain this to them (GDPR Art. 22)?";
+const AUTOMATED = /\bautomated (individual )?decision|\bdecisions?\b[^.]{0,60}\bautomat|\bautomat\w*\b[^.]{0,40}\bdecisions?\b/i;
+// Standard rights wording ("the right not to be subject to a decision based solely on automated
+// processing") is in almost every EU privacy notice, and denials ("is not used") aren't signs either.
+const RIGHTS_WORDING = /\bright(s)? (not )?to\b|\bbased solely on\b|\bobject to\b/i;
+const DENIES_AUTOMATED =
+  /\b(no|neither|nor|not|never|don't|doesn't|do not|does not)\b[^.]{0,40}\b(automat|profiling)|\bautomat[^.]{0,60}\b(not|never)\b|\bdoes not take place\b/i;
 
 /** A licensed financial firm is in DORA's scope itself; the own-company scan raises no gap when its site
  * mentions DORA, but a buyer still asks for the detail. */
@@ -229,7 +232,7 @@ export const supplierItems = (gaps: SupplierGap[], noAI = false, readiness?: Sup
     if (!built) continue;
     let question = built.question;
     // If the pages disagree on whether it's AI at all, the high-risk question can only be conditional.
-    if (aiClash && g.id.startsWith("high-risk-no-governance")) question = `${ifAI(aiClash)} ${question}`;
+    if (aiClash && g.id.startsWith("high-risk-no-governance")) question = `${ifAI(aiClash)} ${question.charAt(0).toLowerCase()}${question.slice(1)}`;
     const spec = specOf(g.id);
     const why = spec?.context === false ? [] : g.evidence.map((e) => ({ ...e, label: "why" as const }));
     const says = built.says.map((e) => ({ ...e, label: "says" as const }));
@@ -244,7 +247,8 @@ export const supplierItems = (gaps: SupplierGap[], noAI = false, readiness?: Sup
       id: `claimed:${c.id}`,
       severity: "low",
       question: CLAIMED_QUESTIONS[c.id],
-      evidence: c.evidence.slice(0, 1).map((e) => ({ ...e, label: "says" as const })),
+      // The site touches on the topic without the detail, so its quote is why we ask, not an answer.
+      evidence: c.evidence.slice(0, 1).map((e) => ({ ...e, label: "why" as const })),
       ai: true,
       rank: ORDER.low,
     });
@@ -260,7 +264,7 @@ export const supplierItems = (gaps: SupplierGap[], noAI = false, readiness?: Sup
     ...(readiness?.checked ?? []).flatMap((c) => c.evidence),
     ...gaps.flatMap((g) => g.evidence),
   ].map(({ quote, url }) => ({ quote, url }));
-  const auto = quotes.find((e) => AUTOMATED.test(e.quote) && !DENIES_AUTOMATED.test(e.quote) && realAnswer(e));
+  const auto = quotes.find((e) => AUTOMATED.test(e.quote) && !RIGHTS_WORDING.test(e.quote) && !DENIES_AUTOMATED.test(e.quote) && realAnswer(e));
   if (auto) items.push({ id: "automated-decisions", severity: "high", question: AUTOMATED_DECISIONS_QUESTION, evidence: [{ ...auto, label: "why" }], ai: true, rank: ORDER.high });
 
   const sorted = items.sort((a, b) => a.rank - b.rank).map(({ rank: _rank, ...it }) => it);

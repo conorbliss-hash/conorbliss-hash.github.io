@@ -174,7 +174,7 @@ describe("persona-test fixes", () => {
       { ...gap("inconsistency:0:ai", "Worth checking: your pages say different things about whether triage is AI-based", "medium"), evidence: [shared] },
     ]);
     expect(items[0].id).toBe("inconsistency:0:ai");
-    expect(items[1].question).toMatch(/^If triage uses AI: Your AI appears to sit inside a CE-marked medical device\. What is the device's MDR class/);
+    expect(items[1].question).toMatch(/^If triage uses AI: your AI appears to sit inside a CE-marked medical device\. What is the device's MDR class/);
   });
 
   it("merges two clashes that quote the same sentence", () => {
@@ -195,15 +195,21 @@ describe("persona-test fixes", () => {
     expect(items[0].question).toBe(AUTOMATED_DECISIONS_QUESTION);
     expect(items[0].evidence[0].label).toBe("why");
     expect(AUTOMATED_DECISIONS_QUESTION).not.toMatch(BANNED);
-    const denial = { checked: [answered("oversight", "There is neither profiling nor automated decision-making.")] };
-    expect(supplierItems([], false, denial).map((i) => i.id)).not.toContain("automated-decisions");
+    for (const q of [
+      "There is neither profiling nor automated decision-making.",
+      "Automated decision-making is not used.",
+      "You have the right not to be subject to a decision based solely on automated processing, including profiling.",
+      "Right to object to automated decision making",
+      "We use profiling to personalise our newsletters.",
+    ])
+      expect(supplierItems([], false, { checked: [answered("oversight", q)] }).map((i) => i.id), q).not.toContain("automated-decisions");
   });
 
   it("asks a question the site only partly answers, once", () => {
     const readiness = { checked: [{ id: "testing", status: "claimed", evidence: [{ quote: "Bias tested.", url: "https://x.io/t" }] }] };
     const items = supplierItems([], false, readiness);
     expect(items.map((i) => i.id)).toEqual(["claimed:testing"]);
-    expect(items[0].evidence[0]).toMatchObject({ label: "says", quote: "Bias tested." });
+    expect(items[0].evidence[0]).toMatchObject({ label: "why", quote: "Bias tested." });
     const covered = { checked: [{ id: "providers", status: "claimed", evidence: [] }] };
     expect(supplierItems([gap("llm-provider-unnamed")], false, covered).map((i) => i.id)).toEqual(["llm-provider-unnamed"]);
   });
@@ -225,7 +231,7 @@ describe("persona-test fixes", () => {
     const claims = {
       financial_licence: [{ licence: "payment institution" }],
       regulation_mentions: [
-        { regulation: "GDPR_AUTOMATED_DECISIONS", quote: "Right to object to automated decision making", url: "https://x.io/privacy" },
+        { regulation: "GDPR_AUTOMATED_DECISIONS", quote: "Some payment decisions are made automatically, based on your transaction data.", url: "https://x.io/privacy" },
         { regulation: "DORA", quote: "Our controls are mapped to PSD2, GDPR and DORA.", url: "https://x.io/business" },
       ],
     };
