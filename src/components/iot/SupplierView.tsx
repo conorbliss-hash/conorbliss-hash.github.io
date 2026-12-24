@@ -1,16 +1,29 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Check, Copy, ExternalLink, Printer } from "lucide-react";
+import { Check, Copy, ExternalLink, Mail, Printer } from "lucide-react";
 
 import { trackEvent } from "@/lib/analytics";
-import { disclaimer, domainOf, scanDate, supplierEmail, type SupplierGap, type SupplierItem, supplierItems } from "@/lib/supplierQuestions";
+import {
+  EVIDENCE_LABEL,
+  disclaimer,
+  domainOf,
+  scanDate,
+  supplierEmail,
+  type SupplierGap,
+  type SupplierItem,
+  supplierItems,
+  type SupplierClaims,
+  type SupplierReadiness,
+  supplierSubject,
+} from "@/lib/supplierQuestions";
 
 type Scan = {
   origin: string;
   scannedAt: string;
   pages: { url: string; kind: string; title: string }[];
   gaps: SupplierGap[];
-  readiness?: { answered: number };
+  readiness?: SupplierReadiness & { answered: number };
+  claims?: SupplierClaims;
 };
 
 const LABEL: Record<SupplierItem["severity"], { label: string; pill: string }> = {
@@ -42,18 +55,23 @@ const intro = (scan: Scan, n: number, noAI: boolean) => {
 export const SupplierView = ({ scan, noAI }: { scan: Scan; noAI: boolean }) => {
   const domain = domainOf(scan.origin);
   const date = scanDate(scan.scannedAt);
-  const items = supplierItems(scan.gaps, noAI);
+  const items = supplierItems(scan.gaps, noAI, scan.readiness, scan.claims);
+  const subject = supplierSubject(items);
+  const body = supplierEmail(scan, items);
   const [copied, setCopied] = useState<"idle" | "done" | "failed">("idle");
+  // When the clipboard is blocked, the email stays on screen to select by hand, with a mail link.
+  const [fallback, setFallback] = useState(false);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(supplierEmail(scan, items));
+      await navigator.clipboard.writeText(`Subject: ${subject}\n\n${body}`);
       setCopied("done");
       trackEvent("Supplier email copied", { questions: items.length });
     } catch {
       setCopied("failed");
+      setFallback(true);
     }
     setTimeout(() => setCopied("idle"), 2500);
   };
@@ -87,6 +105,26 @@ export const SupplierView = ({ scan, noAI }: { scan: Scan; noAI: boolean }) => {
         </button>
       </div>
 
+      {fallback && (
+        <div className="space-y-2 rounded-xl border border-border bg-background p-4">
+          <p className="text-sm">Your browser blocked copying. Select the text below, or open it in your email app.</p>
+          <p className="text-xs text-muted-foreground">Subject: {subject}</p>
+          <textarea
+            readOnly
+            value={body}
+            onFocus={(e) => e.currentTarget.select()}
+            aria-label="Email text"
+            className="h-48 w-full rounded-lg border border-border bg-card p-2 font-mono text-xs"
+          />
+          <a
+            href={`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`}
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium hover:border-primary/50"
+          >
+            <Mail className="h-4 w-4" /> Open in my email app
+          </a>
+        </div>
+      )}
+
       <ol className="space-y-3">
         {items.map((it, i) => (
           <li key={it.id} className="rounded-xl border border-border bg-background p-4">
@@ -100,7 +138,7 @@ export const SupplierView = ({ scan, noAI }: { scan: Scan; noAI: boolean }) => {
               <ul className="mt-3 space-y-2">
                 {it.evidence.map((e, j) => (
                   <li key={j} className="border-l-2 border-primary/40 pl-3 text-sm">
-                    <span className="text-muted-foreground">Their site says: </span>
+                    <span className="text-muted-foreground">{EVIDENCE_LABEL[e.label]} </span>
                     <q className="italic">{e.quote}</q>{" "}
                     <a
                       href={e.url}
@@ -137,7 +175,7 @@ const PrintCopy = ({ scan, items, domain, date }: { scan: Scan; items: SupplierI
           <p style={{ fontWeight: 600 }}>{it.question}</p>
           {it.evidence.map((e, j) => (
             <p key={j} style={{ fontSize: "10pt", margin: "3pt 0 0 0", paddingLeft: "8pt", borderLeft: "2px solid #999" }}>
-              Their site says: “{e.quote}”<br />
+              {EVIDENCE_LABEL[e.label]} “{e.quote}”<br />
               <span style={{ wordBreak: "break-all" }}>{e.url}</span>
             </p>
           ))}

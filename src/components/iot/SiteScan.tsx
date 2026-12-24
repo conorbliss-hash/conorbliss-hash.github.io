@@ -25,7 +25,7 @@ export type ScanResult = {
   prefill: { profile: Profile; confidence: Record<keyof Profile, Confidence> };
   gaps: Gap[];
   readiness?: Readiness;
-  claims?: { company_name?: string; financial_licence?: unknown[] };
+  claims?: { company_name?: string; financial_licence?: unknown[]; regulation_mentions?: { regulation: string; quote: string; url: string }[] };
   /** The firm's trust centre, if the scanner found one. Older cached results don't have it. */
   trustCentre?: TrustCentre;
   cached?: boolean;

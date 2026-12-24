@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { NO_AI_QUESTION, domainOf, scanDate, supplierEmail, supplierItems, supplierQuestion, type SupplierGap } from "./supplierQuestions";
+import {
+  AUTOMATED_DECISIONS_QUESTION,
+  DORA_DETAIL_QUESTION,
+  NO_AI_QUESTION,
+  domainOf,
+  scanDate,
+  supplierEmail,
+  supplierItems,
+  supplierQuestion,
+  supplierSubject,
+  type SupplierGap,
+  type SupplierReadiness,
+} from "./supplierQuestions";
 
 const gap = (id: string, title = "Worth checking: something", severity: SupplierGap["severity"] = "medium"): SupplierGap => ({
   id,
@@ -69,7 +81,7 @@ describe("supplierItems", () => {
     const ev = [{ quote: "Fully EU AI Act compliant", url: "https://x.io/trust" }];
     const items = supplierItems([gap("ai-faces-users", "", "low"), { ...gap("broad-ai-act-claim", "", "high"), evidence: ev }]);
     expect(items.map((i) => i.id)).toEqual(["broad-ai-act-claim", "ai-faces-users"]);
-    expect(items[0].evidence).toBe(ev);
+    expect(items[0].evidence).toEqual([{ ...ev[0], label: "why" }]);
   });
   it("asks whether they use AI at all when the scan found none", () => {
     const items = supplierItems([gap("finance-no-dora")], true);
@@ -98,9 +110,10 @@ describe("supplierEmail", () => {
   const text = supplierEmail(scan, items);
 
   it("has an intro, numbered questions with quotes and links, the date and the disclaimer", () => {
-    expect(text).toMatch(/^Subject: Questions about your use of AI\n\nHi,\n\nAs part of our supplier review we read the public pages on example\.com/);
+    expect(text).toMatch(/^Hi,\n\nAs part of our supplier review we read the public pages on example\.com/);
+    expect(text).not.toContain("Subject:");
     expect(text).toContain("1. Your site mentions the EU AI Act.");
-    expect(text).toContain('   Your site says: "Fully EU AI Act compliant"\n   https://www.example.com/trust');
+    expect(text).toContain('   Why we ask: "Fully EU AI Act compliant"\n   https://www.example.com/trust');
     expect(text).toContain("2. We couldn't find a privacy policy");
     expect(text).toContain("Scan date: 10 December 2026 from 3 public pages.");
     expect(text.trimEnd().split("\n").at(-1)).toBe(
@@ -112,12 +125,118 @@ describe("supplierEmail", () => {
     expect(text).not.toMatch(/<[a-z]/i);
     const ours = text
       .split("\n")
-      .filter((l) => !l.includes("Your site says:"))
+      .filter((l) => !/Why we ask:|Your site already says:/.test(l))
       .join("\n");
     expect(ours).not.toMatch(BANNED);
   });
 
   it("says so when there is nothing to ask", () => {
     expect(supplierEmail(scan, [])).toContain("no questions came up");
+  });
+});
+
+// Fixes from the 11 Dec supplier persona test (strategy/supplier_persona_test_2026-12-11.md).
+const answered = (id: string, quote: string) => ({ id, status: "answered", evidence: [{ quote, url: `https://x.io/${id}` }] });
+
+describe("persona-test fixes", () => {
+  it("doesn't ask what the site already answers, and shows the site's words instead", () => {
+    const readiness: SupplierReadiness = {
+      checked: [answered("providers", "We use OpenAI GPT-4o."), answered("training", "Customer data is never used for training."), { id: "location", status: "silent", evidence: [] }],
+    };
+    const [item] = supplierItems([gap("llm-provider-unnamed")], false, readiness);
+    expect(item.question).toBe("Where is our data processed?");
+    expect(item.evidence.map((e) => [e.label, e.quote])).toEqual([
+      ["says", "We use OpenAI GPT-4o."],
+      ["says", "Customer data is never used for training."],
+    ]);
+  });
+
+  it("drops a question whose every part the site answers", () => {
+    const readiness = { checked: [answered("disclosure", "You are chatting with our AI assistant.")] };
+    expect(supplierItems([gap("ai-faces-users")], false, readiness)).toEqual([]);
+  });
+
+  it("doesn't count a cookie notice as saying where customer data is processed", () => {
+    const readiness = { checked: [answered("location", "Cookies may transmit data about your visit to servers in the US.")] };
+    expect(supplierItems([gap("llm-provider-unnamed")], false, readiness)[0].question).toContain("Where is our data processed?");
+  });
+
+  it("asks without readiness exactly as before", () => {
+    expect(supplierQuestion(gap("llm-provider-unnamed"))).toBe(
+      "Which AI provider or model is behind your AI features? Where is our data processed? Is any of our data used to train models?",
+    );
+  });
+
+  it("asks the 'is it AI?' clash first and makes the high-risk question conditional", () => {
+    const shared = { quote: "Launches AI triage", url: "https://x.io/news" };
+    const items = supplierItems([
+      { ...gap("high-risk-no-governance:medical-device", "", "high"), evidence: [shared] },
+      { ...gap("inconsistency:0:ai", "Worth checking: your pages say different things about whether triage is AI-based", "medium"), evidence: [shared] },
+    ]);
+    expect(items[0].id).toBe("inconsistency:0:ai");
+    expect(items[1].question).toMatch(/^If triage uses AI: Your AI appears to sit inside a CE-marked medical device\. What is the device's MDR class/);
+  });
+
+  it("merges two clashes that quote the same sentence", () => {
+    const a = { quote: "Data stays in Sweden.", url: "https://x.io/a" };
+    const b = { quote: "We use US data centres.", url: "https://x.io/b" };
+    const c = { quote: "Hosted in the EU.", url: "https://x.io/c" };
+    const items = supplierItems([
+      { ...gap("inconsistency:0:where", "Worth checking: your pages say different things about where data is stored"), evidence: [a, b] },
+      { ...gap("inconsistency:1:hosting", "Worth checking: your pages say different things about hosting"), evidence: [b, c] },
+    ]);
+    expect(items).toHaveLength(1);
+    expect(items[0].evidence.map((e) => e.quote)).toEqual([a.quote, b.quote, c.quote]);
+  });
+
+  it("asks about automated decisions the site describes, even when that answer isn't a gap", () => {
+    const readiness = { checked: [answered("oversight", "Some credit decisions are made by automated means, without human involvement.")] };
+    const items = supplierItems([gap("inconsistency:0:markets", "Worth checking: your pages say different things about number of markets")], false, readiness);
+    expect(items[0].question).toBe(AUTOMATED_DECISIONS_QUESTION);
+    expect(items[0].evidence[0].label).toBe("why");
+    expect(AUTOMATED_DECISIONS_QUESTION).not.toMatch(BANNED);
+    const denial = { checked: [answered("oversight", "There is neither profiling nor automated decision-making.")] };
+    expect(supplierItems([], false, denial).map((i) => i.id)).not.toContain("automated-decisions");
+  });
+
+  it("asks a question the site only partly answers, once", () => {
+    const readiness = { checked: [{ id: "testing", status: "claimed", evidence: [{ quote: "Bias tested.", url: "https://x.io/t" }] }] };
+    const items = supplierItems([], false, readiness);
+    expect(items.map((i) => i.id)).toEqual(["claimed:testing"]);
+    expect(items[0].evidence[0]).toMatchObject({ label: "says", quote: "Bias tested." });
+    const covered = { checked: [{ id: "providers", status: "claimed", evidence: [] }] };
+    expect(supplierItems([gap("llm-provider-unnamed")], false, covered).map((i) => i.id)).toEqual(["llm-provider-unnamed"]);
+  });
+
+  it("subject says AI only when a question is about AI", () => {
+    expect(supplierSubject(supplierItems([gap("inconsistency:0:markets", "Worth checking: your pages say different things about markets")]))).toBe(
+      "Questions about your public pages",
+    );
+    expect(supplierSubject(supplierItems([gap("ai-faces-users")]))).toBe("Questions about your use of AI");
+  });
+
+  it("shows no 'why' quote for the security-page question (the scanner's quote is about who they sell to)", () => {
+    const [item] = supplierItems([{ ...gap("nis2-buyers-no-security-page"), evidence: [{ quote: "Hiring for public services.", url: "https://x.io" }] }]);
+    expect(item.evidence).toEqual([]);
+    expect(item.question).not.toMatch(/NIS2 sectors/);
+  });
+
+  it("asks a licensed financial firm for its DORA detail when it only mentions DORA, plus its automated decisions (the Brite case)", () => {
+    const claims = {
+      financial_licence: [{ licence: "payment institution" }],
+      regulation_mentions: [
+        { regulation: "GDPR_AUTOMATED_DECISIONS", quote: "Right to object to automated decision making", url: "https://x.io/privacy" },
+        { regulation: "DORA", quote: "Our controls are mapped to PSD2, GDPR and DORA.", url: "https://x.io/business" },
+      ],
+    };
+    const items = supplierItems([gap("inconsistency:0:markets", "Worth checking: your pages say different things about markets")], false, undefined, claims);
+    expect(items.map((i) => i.id)).toEqual(["automated-decisions", "inconsistency:0:markets", "dora-detail"]);
+    expect(items[2].question).toBe(DORA_DETAIL_QUESTION);
+    expect(items[2].evidence[0]).toMatchObject({ label: "says", quote: "Our controls are mapped to PSD2, GDPR and DORA." });
+    expect(supplierSubject(items)).toBe("Questions about your use of AI");
+    expect(DORA_DETAIL_QUESTION).not.toMatch(BANNED);
+    // No licence, or a DORA gap already raised: no extra DORA question.
+    expect(supplierItems([], false, undefined, { regulation_mentions: claims.regulation_mentions }).map((i) => i.id)).toEqual(["automated-decisions"]);
+    expect(supplierItems([gap("financial-no-dora")], false, undefined, claims).filter((i) => /dora/.test(i.id))).toHaveLength(1);
   });
 });
